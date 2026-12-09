@@ -14,7 +14,7 @@ Agentic RAG on 20 documents and 26 questions.
 | [docs/REQUIREMENTS_TRACE.md](docs/REQUIREMENTS_TRACE.md) | requirement -> implementation -> evidence for Tasks 4, 5 and A-D |
 | [reports/](reports/) | `Project_Report.pdf` and one explainer PDF per task (rebuild: `python docs/pdf/build_pdfs.py`) |
 | [docs/screenshots/](docs/screenshots/) | the six GUI screens, captured from the running app |
-| [TASK2_HANDOFF.md](TASK2_HANDOFF.md), [TASK3_HANDOFF.md](TASK3_HANDOFF.md), [TASK4_5_HANDOFF.md](TASK4_5_HANDOFF.md) | per-stage handoffs |
+| [docs/handoffs/TASK2_HANDOFF.md](docs/handoffs/TASK2_HANDOFF.md), [docs/handoffs/TASK3_HANDOFF.md](docs/handoffs/TASK3_HANDOFF.md), [docs/handoffs/TASK4_5_HANDOFF.md](docs/handoffs/TASK4_5_HANDOFF.md) | per-stage handoffs |
 
 ## Result in one paragraph
 
@@ -71,26 +71,39 @@ python -m pytest -q
 headless `AppTest`. They establish that the code behaves as specified; they do not establish answer quality with a real
 model — that is what the evaluation measures.
 
-## Code map
+## Project layout
 
-| Area | Files |
-|---|---|
-| Knowledge base (Task 1) | `kb/`, `kb_screen.py` (stand-alone screen), `tests/test.py` |
-| Retrieval and evidence (Task 2) | `retriever.py`, `reranker.py`, `grader.py` |
-| Orchestration (Task 3) | `supervisor.py`, `shared_state.py`, `tool_registry.py`, `router.py`, `planner.py`, `query_rewriter.py`, `agent_base.py`, `llm_json.py` |
-| Generation and verification (Task 4) | `generator.py`, `verifier.py`, `citations.py`, `memory.py`, `llm_backend.py` |
-| GUI and backend (Task 5) | `app.py`, `gui_helpers.py`, `backend.py` |
-| Evaluation | `evaluation.py`, `run_evaluation.py`, `eval_data/` |
-| Diagrams | `docs/diagrams/make_diagrams.py` -> `architecture.svg`, `agent_workflow.svg` (`svg_to_png.js` for PNG) |
-| Screenshots, PDFs | `docs/screenshots/capture_screenshots.js`, `docs/pdf/build_pdfs.py` |
+```
+app.py                  Streamlit entry point:  streamlit run app.py
+run_evaluation.py       evaluation entry point: python run_evaluation.py
+kbai/                   the application package
+  kb/                   Task 1  knowledge base: ingestion, chunking, embeddings, local vector store
+  retrieval/            Task 2  retriever, reranker, evidence grader
+  orchestration/        Task 3  supervisor, shared state, tool registry
+  agents/               Tasks 3-4  agent base, router, planner, query rewriter, generator, verifier, citations
+  llm/                  local chat model client, strict JSON parsing
+  service/              backend facade used by the GUI (AppBackend) and conversation memory
+  gui/                  helpers for the Streamlit screens
+  evaluation.py         Task 5  three-system evaluation and scoring
+tests/                  305 offline tests (test_kb.py = Task 1 ... test_gui.py = Task 5)
+eval_data/              20 documents, 26 questions, dataset checker
+eval_results/           saved evaluation runs (latest = run 2, run1_baseline = run 1)
+examples/               runnable demos and the stand-alone Task 1 screen
+docs/                   architecture, evaluation, limitations, tests, requirements trace,
+                        handoffs/, task3/ (stage records), diagrams/, screenshots/, pdf/ (PDF builder)
+reports/                Project_Report.pdf and one explainer PDF per task
+```
 
-Demos: `python demo_retrieval.py` (real embeddings and reranking), `python demo_orchestration.py` (conditional paths
+Import from the package, for example `from kbai.kb import KnowledgeBase` or
+`from kbai.orchestration.supervisor import build_supervisor`. Run commands from the repository root.
+
+Demos: `python -m examples.demo_retrieval` (real embeddings and reranking), `python -m examples.demo_orchestration` (conditional paths
 with rule-based stand-ins, offline).
 
 ## Knowledge-base API (Task 1)
 
 ```python
-from kb import KnowledgeBase
+from kbai.kb import KnowledgeBase
 kb = KnowledgeBase("data")
 kb.add_document(name, data)      # DocumentRecord with indexing status and error
 kb.remove_document(doc_id); kb.list_documents(); kb.stats()

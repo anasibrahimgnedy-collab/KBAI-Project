@@ -13,15 +13,15 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from generator import Generator
-from kb import KnowledgeBase, DuplicateDocumentError, create_embedder
-from kb.chunking import validate_chunk_params
-from llm_backend import LLMClient, create_llm
-from memory import ConversationMemory
-from reranker import Reranker
-from shared_state import RETRIEVAL_MODES, OrchestratorConfig
-from supervisor import build_supervisor
-from verifier import Verifier
+from kbai.agents.generator import Generator
+from kbai.kb import KnowledgeBase, DuplicateDocumentError, create_embedder
+from kbai.kb.chunking import validate_chunk_params
+from kbai.llm.llm_backend import LLMClient, create_llm
+from kbai.service.memory import ConversationMemory
+from kbai.retrieval.reranker import Reranker
+from kbai.orchestration.shared_state import RETRIEVAL_MODES, OrchestratorConfig
+from kbai.orchestration.supervisor import build_supervisor
+from kbai.agents.verifier import Verifier
 
 RETRIEVAL_SETTINGS = ('retrieval_mode', 'top_k', 'rerank_top_n', 'context_budget')
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024

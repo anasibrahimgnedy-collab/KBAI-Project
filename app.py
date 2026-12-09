@@ -16,9 +16,9 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-import gui_helpers as gh
-from backend import AppBackend
-from evaluation import CATEGORIES, SYSTEMS, evaluate, failed_cases, index_corpus, load_questions, to_markdown
+from kbai.gui import gui_helpers as gh
+from kbai.service.backend import AppBackend
+from kbai.evaluation import CATEGORIES, SYSTEMS, evaluate, failed_cases, index_corpus, load_questions, to_markdown
 
 ROOT = Path(__file__).resolve().parent
 EVAL_DIR = Path(os.environ.get('KB_EVAL_DIR', ROOT / 'eval_results'))

@@ -14,8 +14,8 @@ import copy
 import time
 from typing import NamedTuple
 
-from agent_base import clean_history, normalize_query
-from shared_state import OrchestratorConfig, SharedState
+from kbai.agents.agent_base import clean_history, normalize_query
+from kbai.orchestration.shared_state import OrchestratorConfig, SharedState
 
 ROUTES = ('general', 'knowledge', 'clarify')
 VERDICTS = ('pass', 'revise', 'retrieve_more')
@@ -611,13 +611,13 @@ class Supervisor:
 def build_supervisor(kb, llm, generator, verifier, reranker=None, config=None):
     """Wire the standard agents. `llm(prompt) -> str` is the team's shared LLM adapter;
     `generator`/`verifier` are the Task 4 agents."""
-    from grader import Grader
-    from planner import Planner
-    from query_rewriter import QueryRewriter
-    from reranker import Reranker
-    from retriever import Retriever
-    from router import Router
-    from tool_registry import build_retrieval_registry
+    from kbai.retrieval.grader import Grader
+    from kbai.agents.planner import Planner
+    from kbai.agents.query_rewriter import QueryRewriter
+    from kbai.retrieval.reranker import Reranker
+    from kbai.retrieval.retriever import Retriever
+    from kbai.agents.router import Router
+    from kbai.orchestration.tool_registry import build_retrieval_registry
     agents = {'router': Router(llm), 'planner': Planner(llm), 'rewriter': QueryRewriter(llm),
               'reranker': reranker or Reranker(), 'grader': Grader(llm),
               'generator': generator, 'verifier': verifier}

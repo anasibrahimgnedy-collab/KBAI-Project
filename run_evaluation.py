@@ -14,8 +14,8 @@ import sys
 import time
 from pathlib import Path
 
-from backend import AppBackend
-from evaluation import CATEGORIES, SYSTEMS, evaluate, index_corpus, load_questions, summarize, to_markdown
+from kbai.service.backend import AppBackend
+from kbai.evaluation import CATEGORIES, SYSTEMS, evaluate, index_corpus, load_questions, summarize, to_markdown
 
 ROOT = Path(__file__).resolve().parent
 
@@ -48,7 +48,7 @@ def main(argv=None):
         print('No questions selected.', file=sys.stderr)
         return 2
 
-    from llm_backend import create_llm
+    from kbai.llm.llm_backend import create_llm
     be = AppBackend(args.data_dir, llm=create_llm(args.llm), embedder=args.embedder)
     indexed, skipped, failed = index_corpus(be.kb, args.corpus)
     if failed:

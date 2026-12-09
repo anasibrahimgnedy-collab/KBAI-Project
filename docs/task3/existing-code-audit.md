@@ -5,13 +5,13 @@
 **Workspace:** `KBAI_project` (superset of `kb_project`; `diff -rq` shows `kb_project` lacks only the Task 2 files and has an older README). Not a Git repository.
 
 ## Architecture
-- `kb/` (Task 1): `KnowledgeBase` — add/remove/list documents, chunking, embedding, persistent vector store, `semantic_search`, `get_chunks`, `chunk_exists`, `stats()` (incl. `needs_rebuild`).
-- `retriever.py`, `reranker.py`, `grader.py` (Task 2): duck-typed agents with `run(dict) -> dict`, `status` in `ok|error`.
-- `kb_screen.py`: Streamlit screen for Task 1 only.
+- `kbai/kb/` (Task 1): `KnowledgeBase` — add/remove/list documents, chunking, embedding, persistent vector store, `semantic_search`, `get_chunks`, `chunk_exists`, `stats()` (incl. `needs_rebuild`).
+- `kbai/retrieval/retriever.py`, `kbai/retrieval/reranker.py`, `kbai/retrieval/grader.py` (Task 2): duck-typed agents with `run(dict) -> dict`, `status` in `ok|error`.
+- `examples/kb_screen.py`: Streamlit screen for Task 1 only.
 - **Missing for Task 3:** shared state, BaseAgent, Supervisor, Router, Planner, Query Rewriter, tool registry, LLM-JSON validation, workflow tests. No Generator/Verifier/memory (Task 4), no full GUI (Task 5).
 
 ## Baseline (before edits)
-`python3 -m pytest tests/test.py test_retriever.py test_evidence.py -q` → **51 passed** (matches the handoff's count).
+`python3 -m pytest tests/test_kb.py tests/test_retriever.py tests/test_evidence.py -q` → **51 passed** (matches the handoff's count).
 Tests use the hashing embedder and a scorer double; no real-model accuracy is established.
 
 ## Observations relevant to Task 3

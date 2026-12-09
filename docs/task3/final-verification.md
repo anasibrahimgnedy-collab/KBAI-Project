@@ -1,16 +1,16 @@
 # Final Verification (Task 3)
 
-Re-read against: `Agentic_RAG_Project_Task_Guide.pdf` (Task 3 section, workflow table, rules) and `TASK2_HANDOFF.md`.
+Re-read against: `Agentic_RAG_Project_Task_Guide.pdf` (Task 3 section, workflow table, rules) and `docs/handoffs/TASK2_HANDOFF.md`.
 The original `KBAI_Final_Project.pdf` was not supplied.
 
 ## Commands run and outcomes (Python 3.13.18, pytest 9.1.1, numpy 2.5.3)
 
 | Check | Command | Result |
 |---|---|---|
-| Baseline before edits | `pytest tests/test.py test_retriever.py test_evidence.py -q` | 51 passed |
-| Full suite, project folder | `pytest tests/test.py test_retriever.py test_evidence.py test_tool_registry.py test_agents.py test_supervisor.py -q` | **215 passed** (51 + 16 + 76 + 72) |
+| Baseline before edits | `pytest tests/test_kb.py tests/test_retriever.py tests/test_evidence.py -q` | 51 passed |
+| Full suite, project folder | `pytest tests/test_kb.py tests/test_retriever.py tests/test_evidence.py tests/test_tool_registry.py tests/test_agents.py tests/test_supervisor.py -q` | **215 passed** (51 + 16 + 76 + 72) |
 | Clean-room run | fresh copy of the folder, no `__pycache__`/`.pytest_cache`, same command | **215 passed** |
-| Demo | `python demo_orchestration.py` | exit 0; five requests produce the expected paths (general, clarification, simple, complex, insufficient-evidence) |
+| Demo | `python examples/demo_orchestration.py` | exit 0; five requests produce the expected paths (general, clarification, simple, complex, insufficient-evidence) |
 | Test strength | 15 injected Supervisor bugs (script kept outside the package) | 15/15 caught |
 | Other interpreters | `py_compile` + import of the 8 new modules under Python 3.11.18 and 3.12.3 | OK. The full suite could not run there (no numpy installed). |
 | Unused imports | AST scan of all new modules/tests | none |
@@ -26,8 +26,8 @@ questions, and the Task 4 agents).
 
 ## Deliverable and hygiene checks
 
-* New files at project root: `llm_json.py`, `agent_base.py`, `tool_registry.py`, `shared_state.py`, `router.py`, `planner.py`, `query_rewriter.py`, `supervisor.py`, three test files, `demo_orchestration.py`, `TASK3_HANDOFF.md`; docs in `docs/task3/`.
-* Task 1 (`kb/`, `tests/`, `kb_screen.py`) and Task 2 (`retriever.py`, `reranker.py`, `grader.py`, their tests, `demo_retrieval.py`, `TASK2_HANDOFF.md`) files are unchanged. `README.md` was edited additively (Task 3 section, test command and count).
+* New files at project root: `kbai/llm/llm_json.py`, `kbai/agents/agent_base.py`, `kbai/orchestration/tool_registry.py`, `kbai/orchestration/shared_state.py`, `kbai/agents/router.py`, `kbai/agents/planner.py`, `kbai/agents/query_rewriter.py`, `kbai/orchestration/supervisor.py`, three test files, `examples/demo_orchestration.py`, `docs/handoffs/TASK3_HANDOFF.md`; docs in `docs/task3/`.
+* Task 1 (`kbai/kb/`, `tests/`, `examples/kb_screen.py`) and Task 2 (`kbai/retrieval/retriever.py`, `kbai/retrieval/reranker.py`, `kbai/retrieval/grader.py`, their tests, `examples/demo_retrieval.py`, `docs/handoffs/TASK2_HANDOFF.md`) files are unchanged. `README.md` was edited additively (Task 3 section, test command and count).
 * No new runtime dependencies; no forbidden frameworks. AST scan of imports: the eight runtime modules and the demo use only the standard library and project modules; the tests additionally import `pytest` and `numpy` (already in `requirements.txt`). `grep` for LangChain/LangGraph/CrewAI/AutoGen/LlamaIndex finds nothing.
 * Verified by `diff -rq` against the uploaded `KBAI_project.zip`: the only pre-existing file that differs is `README.md`.
 * No secrets, absolute local paths, caches or build artifacts in the package. No `.git` directory (one was accidentally created during the session and removed before any commit).
@@ -43,6 +43,6 @@ questions, and the Task 4 agents).
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m pytest tests/test.py test_retriever.py test_evidence.py test_tool_registry.py test_agents.py test_supervisor.py -v
-python demo_orchestration.py
+python -m pytest tests/test_kb.py tests/test_retriever.py tests/test_evidence.py tests/test_tool_registry.py tests/test_agents.py tests/test_supervisor.py -v
+python examples/demo_orchestration.py
 ```

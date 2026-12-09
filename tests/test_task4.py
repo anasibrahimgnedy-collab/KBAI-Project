@@ -4,13 +4,13 @@ import json
 
 import pytest
 
-from citations import numbers_in, rewrite_citations, source_label, split_claims, strip_markers
-from generator import GENERAL_LABEL, Generator
-from kb import KnowledgeBase, create_embedder
-from memory import ConversationMemory
-from reranker import Reranker
-from supervisor import build_supervisor
-from verifier import Verifier
+from kbai.agents.citations import numbers_in, rewrite_citations, source_label, split_claims, strip_markers
+from kbai.agents.generator import GENERAL_LABEL, Generator
+from kbai.kb import KnowledgeBase, create_embedder
+from kbai.service.memory import ConversationMemory
+from kbai.retrieval.reranker import Reranker
+from kbai.orchestration.supervisor import build_supervisor
+from kbai.agents.verifier import Verifier
 
 
 class ScriptedLLM:
@@ -353,7 +353,7 @@ def test_supervisor_with_real_generator_and_verifier(tmp_path):
 
 def test_supervisor_routes_a_generator_insufficient_reply_into_a_bounded_search(tmp_path):
     from test_supervisor import Fake, Stub, chunk as sup_chunk, found, graded, make, new_queries, verdict
-    from shared_state import OrchestratorConfig
+    from kbai.orchestration.shared_state import OrchestratorConfig
     llm = ScriptedLLM('INSUFFICIENT')
     sup, agents, retriever = make(
         retriever=Fake(default=found(sup_chunk('c1'))), grader=Stub(graded([sup_chunk('c1')])),
@@ -367,7 +367,7 @@ def test_supervisor_routes_a_generator_insufficient_reply_into_a_bounded_search(
 
 # ---------------------------------------------------------------- schema-level repair (all JSON agents)
 def test_grader_gets_one_repair_attempt_for_a_schema_violation():
-    from grader import Grader
+    from kbai.retrieval.grader import Grader
     chunks = [chunk('c1', 'Probation limits registration to 12 credit hours.')]
     wrong = json.dumps({'assessments': [{'id': 0, 'covered': True, 'chunk_ids': [], 'missing_information': ''}]})
     right = json.dumps({'assessments': [{'id': 0, 'covered': True, 'chunk_ids': ['c1'], 'missing_information': ''}]})
@@ -381,7 +381,7 @@ def test_grader_gets_one_repair_attempt_for_a_schema_violation():
 
 
 def test_router_repairs_a_clarify_route_without_a_question():
-    from router import Router
+    from kbai.agents.router import Router
     bad = json.dumps({'route': 'clarify', 'summary': 's', 'clarification_question': ''})
     good = json.dumps({'route': 'clarify', 'summary': 's', 'clarification_question': 'Which one?'})
     llm = FlakyLLM(bad, good)
@@ -391,7 +391,7 @@ def test_router_repairs_a_clarify_route_without_a_question():
 
 
 def test_rewriter_retry_does_not_leak_state_from_a_rejected_attempt_into_the_repair():
-    from query_rewriter import QueryRewriter
+    from kbai.agents.query_rewriter import QueryRewriter
     first = json.dumps({'queries': [{'subquestion': '', 'query': 'probation credit limit'}, 'not an object']})
     second = json.dumps({'queries': [{'subquestion': '', 'query': 'probation credit limit'}], 'summary': 'again'})
     llm = FlakyLLM(first, second)
@@ -401,7 +401,7 @@ def test_rewriter_retry_does_not_leak_state_from_a_rejected_attempt_into_the_rep
 
 
 def test_planner_repair_is_bounded_to_one_extra_call():
-    from planner import Planner
+    from kbai.agents.planner import Planner
     llm = FlakyLLM('nope', 'nope again', json.dumps({'complexity': 'simple'}))
     result = Planner(llm).run({'query': 'What is the limit?'})
     assert result['status'] == 'error' and len(llm.prompts) == 2

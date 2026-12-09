@@ -4,11 +4,11 @@ import json
 
 import pytest
 
-from agent_base import BaseAgent, normalize_query
-from llm_json import LLMOutputError, get_bool, get_enum, parse_json_object
-from planner import Planner
-from query_rewriter import QueryRewriter
-from router import Router
+from kbai.agents.agent_base import BaseAgent, normalize_query
+from kbai.llm.llm_json import LLMOutputError, get_bool, get_enum, parse_json_object
+from kbai.agents.planner import Planner
+from kbai.agents.query_rewriter import QueryRewriter
+from kbai.agents.router import Router
 
 
 class ScriptedLLM:

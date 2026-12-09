@@ -1,6 +1,6 @@
 # Task 3 — Intelligent Agents & Orchestration: Assignment Analysis
 
-Sources: `Agentic_RAG_Project_Task_Guide.pdf` (Task 3, workflow table, rules, QA section), `TASK2_HANDOFF.md`
+Sources: `Agentic_RAG_Project_Task_Guide.pdf` (Task 3, workflow table, rules, QA section), `docs/handoffs/TASK2_HANDOFF.md`
 (agent interface, evidence format), and the existing Task 1/2 code. The original `KBAI_Final_Project.pdf`
 was **not supplied**; the guide is treated as the authoritative restatement.
 
@@ -40,7 +40,7 @@ complex question and a failed retrieval do not follow one fixed sequence.
 ## Inferred implementation choices (not mandated)
 - Root-level modules to match Task 2 layout; duck-typed agents (`run(dict) -> dict`, `status` ok/error).
 - Router additionally returns `is_follow_up`, `complexity`, `clarification_question`; Planner runs only when the Router says `complex`.
-- Generator/Verifier (Task 4) are injected; their proposed contracts are in `TASK3_HANDOFF.md`.
+- Generator/Verifier (Task 4) are injected; their proposed contracts are in `docs/handoffs/TASK3_HANDOFF.md`.
 - Same `llm(prompt: str) -> str` adapter as the Grader.
 
 ## Constraints & rules carried over from Task 2 handoff

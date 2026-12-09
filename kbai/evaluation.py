@@ -27,9 +27,9 @@ import statistics
 import time
 from pathlib import Path
 
-from citations import numbers_in, split_claims
-from generator import Generator
-from retriever import Retriever
+from kbai.agents.citations import numbers_in, split_claims
+from kbai.agents.generator import Generator
+from kbai.retrieval.retriever import Retriever
 
 SYSTEMS = ('direct_llm', 'traditional_rag', 'agentic_rag')
 CATEGORIES = ('answerable', 'multi_document', 'follow_up', 'ambiguous', 'unanswerable')

@@ -1,7 +1,7 @@
 # Test Strategy (Task 3)
 
 Framework: pytest (the project's existing choice). No Git, no autograder, no sample I/O in the package.
-Run: `python -m pytest tests/test.py test_retriever.py test_evidence.py test_tool_registry.py test_agents.py test_supervisor.py -v`
+Run: `python -m pytest tests/test_kb.py tests/test_retriever.py tests/test_evidence.py tests/test_tool_registry.py tests/test_agents.py tests/test_supervisor.py -v`
 
 | Layer | Mechanism | Covers |
 |---|---|---|
@@ -11,7 +11,7 @@ Run: `python -m pytest tests/test.py test_retriever.py test_evidence.py test_too
 | Transition table | `decide()` on hand-built `SharedState` (pure function) | R-003 |
 | Integration | real `Retriever`, `Reranker(scorer=…)`, `Grader`, real `KnowledgeBase` (hash embedder), data-driven LLM double | R-001, R-009, R-011 |
 | Test strength | 15 deliberately injected Supervisor bugs run against the suite | confidence in the above |
-| Manual | `python demo_orchestration.py` (rule-based stand-ins) | readability of events |
+| Manual | `python examples/demo_orchestration.py` (rule-based stand-ins) | readability of events |
 
 Edge cases covered: empty/oversized/non-string question, invalid history/settings, malformed and crashing agents, `None`/list results,
 agent mutating its input, failing UI listener, numpy scores in results, stale index, empty knowledge base, empty retrieval,

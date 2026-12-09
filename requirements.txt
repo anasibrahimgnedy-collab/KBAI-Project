@@ -3,7 +3,7 @@ numpy>=1.24                  # tested with 2.5
 pypdf>=4.0                   # tested with 6.17
 torch>=2.1                   # tested with 2.15 (CPU build is enough)
 sentence-transformers>=2.7   # tested with 6.3: pretrained embedder + cross-encoder reranker (inference only)
-transformers>=4.56           # tested with 5.27: local Qwen3 chat model (llm_backend.py)
+transformers>=4.56           # tested with 5.27: local Qwen3 chat model (kbai/llm/llm_backend.py)
 streamlit>=1.50              # tested with 1.68 (app.py uses width="stretch")
 pandas>=2.0                  # tested with 3.0
 pytest>=7.0                  # tested with 9.1

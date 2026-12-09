@@ -5,14 +5,14 @@ Statuses: `VERIFIED` only with executed evidence. Evidence = pytest node names i
 
 | ID | Requirement (summary) | Implementation | Status | Evidence | Gap / note |
 |---|---|---|---|---|---|
-| R-001 | BaseAgent-style `run(state)->result` | `agent_base.py` (`BaseAgent`, `LLMAgent`); Task 2 agents are duck-typed | VERIFIED | `test_base_agent_turns_exceptions_into_error_results`; every agent test; `test_end_to_end_with_real_retriever_reranker_and_grader` | Task 2 classes do not inherit `BaseAgent` (left unchanged); the contract is structural. |
-| R-002 | Shared state schema | `shared_state.py` `SharedState`, `OrchestratorConfig` | VERIFIED | `test_config_validation`; `test_events_decisions_counters_and_listener`; `test_decide_*` | |
-| R-003 | Supervisor owns state, selects next agent/stop, retries, failures, events | `supervisor.py` | VERIFIED | `test_decide_transitions` (17 cases), `test_simple_knowledge_question_*`, `test_technical_grader_error_*`, `test_events_decisions_counters_and_listener`; 15/15 injected Supervisor bugs caught | |
-| R-004a | Router contract: route + short summary, validated | `router.py` | VERIFIED | `test_router_*` (valid, clarify, normalization, 6 invalid outputs, input validation, injection-as-data) | |
-| R-005a | Planner contract: simple/complex, subquestions, plan | `planner.py` | VERIFIED | `test_planner_*` | |
-| R-006a | Rewriter contract: follow-up + retry without repeats | `query_rewriter.py` | VERIFIED | `test_rewriter_*` (case/punctuation-insensitive repeat dropping, exhaustion) | |
-| R-007 | Tool registry, parameter validation, structured results/errors | `tool_registry.py` | VERIFIED | `test_tool_registry.py` (16 tests incl. real retrieval tool, stale index) | |
-| R-008 | Validate LLM JSON before use | `llm_json.py`; per-agent field checks; Supervisor `_v_*` validators | VERIFIED | `test_parse_json_object_rejects`, `test_field_helpers_are_strict`, `test_*_rejects_invalid_model_output`, `test_crashes_and_malformed_results_are_contained` | |
+| R-001 | BaseAgent-style `run(state)->result` | `kbai/agents/agent_base.py` (`BaseAgent`, `LLMAgent`); Task 2 agents are duck-typed | VERIFIED | `test_base_agent_turns_exceptions_into_error_results`; every agent test; `test_end_to_end_with_real_retriever_reranker_and_grader` | Task 2 classes do not inherit `BaseAgent` (left unchanged); the contract is structural. |
+| R-002 | Shared state schema | `kbai/orchestration/shared_state.py` `SharedState`, `OrchestratorConfig` | VERIFIED | `test_config_validation`; `test_events_decisions_counters_and_listener`; `test_decide_*` | |
+| R-003 | Supervisor owns state, selects next agent/stop, retries, failures, events | `kbai/orchestration/supervisor.py` | VERIFIED | `test_decide_transitions` (17 cases), `test_simple_knowledge_question_*`, `test_technical_grader_error_*`, `test_events_decisions_counters_and_listener`; 15/15 injected Supervisor bugs caught | |
+| R-004a | Router contract: route + short summary, validated | `kbai/agents/router.py` | VERIFIED | `test_router_*` (valid, clarify, normalization, 6 invalid outputs, input validation, injection-as-data) | |
+| R-005a | Planner contract: simple/complex, subquestions, plan | `kbai/agents/planner.py` | VERIFIED | `test_planner_*` | |
+| R-006a | Rewriter contract: follow-up + retry without repeats | `kbai/agents/query_rewriter.py` | VERIFIED | `test_rewriter_*` (case/punctuation-insensitive repeat dropping, exhaustion) | |
+| R-007 | Tool registry, parameter validation, structured results/errors | `kbai/orchestration/tool_registry.py` | VERIFIED | `tests/test_tool_registry.py` (16 tests incl. real retrieval tool, stale index) | |
+| R-008 | Validate LLM JSON before use | `kbai/llm/llm_json.py`; per-agent field checks; Supervisor `_v_*` validators | VERIFIED | `test_parse_json_object_rejects`, `test_field_helpers_are_strict`, `test_*_rejects_invalid_model_output`, `test_crashes_and_malformed_results_are_contained` | |
 | R-009 | Independent, no hard-coded outputs | Agents build prompts from inputs; no canned answers | VERIFIED (structure) | `test_router_prompt_is_built_from_the_new_question`, end-to-end test with data-driven LLM double | Real-model generality is R-021. |
 | R-010 | Bounded retries/stop conditions | `OrchestratorConfig` limits + `max_steps` | VERIFIED | `test_retry_limit_stops_*`, `test_search_exhaustion_*`, `test_endless_revision_requests_are_bounded`, `test_endless_requests_for_more_evidence_*`, `test_global_step_cap_*` | |
 | R-011 | Unit tests for each agent and key transitions | 3 test files | VERIFIED | 164 tests; `test_decide_transitions` | |
@@ -26,7 +26,7 @@ Statuses: `VERIFIED` only with executed evidence. Evidence = pytest node names i
 | R-019 | Finish: answer+sources, or explicit insufficient/failure message | `_finish` | VERIFIED | `test_simple_knowledge_*`, `test_retry_limit_*`, `test_persistent_grader_error_*`, `test_retriever_errors_fail_the_run_*` | |
 | R-020 | Events/decisions consumable by Task 5, no chain-of-thought | event schema, `on_event` listener | VERIFIED (producer side) | `test_events_decisions_counters_and_listener`, `test_a_failing_event_listener_*` | Task 5 screen not built; consumption unverified. |
 | R-021 | Router/Planner/Rewriter behave sensibly with a real LLM on real questions | prompts in the three agents | BLOCKED | — | No LLM is available in this container (no torch/transformers/network model); 20-document corpus and 20 reference questions do not exist yet. Unblock: run with the team's shared LLM on the reference set and review routing/plans/rewrites. |
-| R-022 | Integration with real Generator/Verifier | contracts in `TASK3_HANDOFF.md` | BLOCKED | — | Task 4 not available; contracts proposed and tested with doubles only. |
+| R-022 | Integration with real Generator/Verifier | contracts in `docs/handoffs/TASK3_HANDOFF.md` | BLOCKED | — | Task 4 not available; contracts proposed and tested with doubles only. |
 
 
 > **Update (Tasks 4-5 stage):** R-021 and R-022 are no longer blocked; see `docs/REQUIREMENTS_TRACE.md` for their re-assessment against the real model and the real Generator/Verifier.

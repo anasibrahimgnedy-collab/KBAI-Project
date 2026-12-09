@@ -7,8 +7,8 @@ state['mode'] selects the task:
                tried is dropped, so the same query is never repeated. If nothing new is
                left, status is 'ok' with exhausted=True (a valid outcome, not a failure).
 """
-from agent_base import (LLMAgent, clean_history, data_block, normalize_query, require_text)
-from llm_json import LLMOutputError, get_bool, get_list, get_str
+from kbai.agents.agent_base import (LLMAgent, clean_history, data_block, normalize_query, require_text)
+from kbai.llm.llm_json import LLMOutputError, get_bool, get_list, get_str
 
 MAX_QUERY_TEXT = 400
 DEFAULT_MAX_QUERIES = 3

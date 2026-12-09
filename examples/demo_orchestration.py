@@ -6,15 +6,19 @@ show which agents the Supervisor runs, in which order, for different requests.
 Replace `demo_llm` with the team's shared LLM adapter and the two Task 4 agents
 with the real Generator and Verifier.
 
-    python demo_orchestration.py
+    python examples/demo_orchestration.py
 """
 import json
 import re
 from tempfile import TemporaryDirectory
 
-from kb import KnowledgeBase, create_embedder
-from reranker import Reranker
-from supervisor import build_supervisor
+import sys
+from pathlib import Path as _P
+
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # run from anywhere: make `kbai` importable
+from kbai.kb import KnowledgeBase, create_embedder
+from kbai.retrieval.reranker import Reranker
+from kbai.orchestration.supervisor import build_supervisor
 
 DOCUMENTS = {
     'library_loans.txt': 'Undergraduate students may borrow library books for 14 calendar days.',

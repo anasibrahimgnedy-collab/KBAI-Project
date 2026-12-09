@@ -5,13 +5,13 @@ import json
 import pytest
 from streamlit.testing.v1 import AppTest
 
-import backend as backend_module
-import gui_helpers as gh
-from reranker import Reranker
-from llm_backend import LLMClient
+from kbai.service import backend as backend_module
+from kbai.gui import gui_helpers as gh
+from kbai.retrieval.reranker import Reranker
+from kbai.llm.llm_backend import LLMClient
 from test_backend_eval import overlap_scorer, scripted
 
-APP = str(__import__('pathlib').Path(__file__).parent / 'app.py')
+APP = str(__import__('pathlib').Path(__file__).resolve().parent.parent / 'app.py')
 
 
 # ---------------------------------------------------------------- helpers
@@ -171,12 +171,12 @@ def test_evaluation_screen_runs_and_saves_a_small_evaluation(app, tmp_path, monk
 
 
 def gh_systems():
-    from evaluation import SYSTEMS
+    from kbai.evaluation import SYSTEMS
     return SYSTEMS
 
 
 def test_saved_results_are_displayed(make_app, tmp_path):
-    import evaluation
+    from kbai import evaluation
     reopened = reopen(tmp_path)
     reopened.add_files(DOCS)
     qs = [{'id': 'q1', 'category': 'answerable', 'question': 'How many credit hours does probation allow?', 'history': [],

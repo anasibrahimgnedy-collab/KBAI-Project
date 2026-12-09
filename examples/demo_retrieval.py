@@ -3,10 +3,14 @@ import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from kb import KnowledgeBase
-from retriever import Retriever
-from reranker import Reranker
-from grader import Grader
+import sys
+from pathlib import Path as _P
+
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # run from anywhere: make `kbai` importable
+from kbai.kb import KnowledgeBase
+from kbai.retrieval.retriever import Retriever
+from kbai.retrieval.reranker import Reranker
+from kbai.retrieval.grader import Grader
 
 DOCUMENTS = {
     'library_loans.txt': 'Undergraduate students may borrow library books for 14 calendar days. Each student may borrow up to five books at once.',

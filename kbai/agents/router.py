@@ -1,6 +1,6 @@
 """Router: classify a request as general, knowledge-base based, or needing clarification."""
-from agent_base import LLMAgent, clean_history, clean_overview, data_block, require_text
-from llm_json import LLMOutputError, get_bool, get_enum, get_str
+from kbai.agents.agent_base import LLMAgent, clean_history, clean_overview, data_block, require_text
+from kbai.llm.llm_json import LLMOutputError, get_bool, get_enum, get_str
 
 ROUTES = ('general', 'knowledge', 'clarify')
 COMPLEXITIES = ('simple', 'complex')
