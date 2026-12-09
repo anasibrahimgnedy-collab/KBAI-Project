@@ -22,15 +22,24 @@ async function openScreen(page, name) {
   await page.waitForTimeout(1500);
 }
 
+async function settled(page) {
+  // wait until Streamlit is idle: no running indicator, no spinner, no stale (greyed) elements
+  await page.waitForFunction(() =>
+    !document.querySelector('[data-testid="stStatusWidget"]') &&
+    !document.querySelector('[data-stale="true"]') &&
+    !/Working on it/.test(document.body.innerText), null, { timeout: 900000 });
+  await page.waitForTimeout(1000);
+}
+
 async function shot(page, file) {
-  await page.waitForTimeout(800);
+  await settled(page);
   await page.screenshot({ path: path.join(outDir, file), fullPage: true });
   console.log('saved', file);
 }
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1400, height: 1900 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1300 }, deviceScaleFactor: 2 });
   page.setDefaultTimeout(600000);
   await page.goto(url);
   await page.getByRole('heading', { name: 'Knowledge Base' }).waitFor();
@@ -49,8 +58,8 @@ async function shot(page, file) {
     const input = page.locator('textarea[data-testid="stChatInputTextArea"]');
     await input.fill(q);
     await input.press('Enter');
-    await page.getByText('Status:', { exact: false }).nth(i).waitFor();
-    await page.waitForTimeout(1500);
+    await page.waitForFunction(n => (document.body.innerText.match(/Status:/g) || []).length >= n, i + 1, { timeout: 900000 });
+    await settled(page);
   }
   await shot(page, '02-chat.png');
 

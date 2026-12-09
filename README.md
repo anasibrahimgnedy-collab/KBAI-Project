@@ -8,9 +8,20 @@ Agentic RAG on 20 documents and 26 questions.
 | Document | What it covers |
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | architecture and workflow diagrams, modules, shared state, storage, configuration |
-| [docs/EVALUATION.md](docs/EVALUATION.md) | dataset, the three systems, metrics, how to reproduce (results analysis: see eval_results/latest.md) |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | dataset, the three systems, metrics, results, analysis, how to reproduce |
 | [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | honest list of limitations |
-| [TASK2_HANDOFF.md](TASK2_HANDOFF.md), [TASK3_HANDOFF.md](TASK3_HANDOFF.md) | per-stage handoffs |
+| [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) | test counts per task and what they do and do not show |
+| [docs/REQUIREMENTS_TRACE.md](docs/REQUIREMENTS_TRACE.md) | requirement -> implementation -> evidence for Tasks 4, 5 and A-D |
+| [reports/](reports/) | `Project_Report.pdf` and one explainer PDF per task (rebuild: `python docs/pdf/build_pdfs.py`) |
+| [docs/screenshots/](docs/screenshots/) | the six GUI screens, captured from the running app |
+| [TASK2_HANDOFF.md](TASK2_HANDOFF.md), [TASK3_HANDOFF.md](TASK3_HANDOFF.md), [TASK4_5_HANDOFF.md](TASK4_5_HANDOFF.md) | per-stage handoffs |
+
+## Result in one paragraph
+
+Full evaluation (26 questions, Qwen3-1.7B on a CPU): correctness Direct LLM 0.19, Traditional RAG 0.70, Agentic RAG 0.57.
+Both RAG systems cite valid sources (1.00); Agentic RAG retrieved every expected document (recall 1.00 vs 0.87) but was
+less correct than Traditional RAG, failed technically on 3 of 26 questions and was about 5.6x slower. With this small
+model the extra orchestration did not pay for itself; details and causes are in `docs/EVALUATION.md`.
 
 ## Setup
 
@@ -56,7 +67,7 @@ transparency (run 2 followed generic robustness fixes made after reading run 1).
 python -m pytest -q
 ```
 
-298 automated tests pass (`python -m pytest -q`, a few seconds). All tests are offline: they use a hashing embedder, scripted model doubles and, for the GUI, Streamlit's
+305 automated tests pass (`python -m pytest -q`, a few seconds). All tests are offline: they use a hashing embedder, scripted model doubles and, for the GUI, Streamlit's
 headless `AppTest`. They establish that the code behaves as specified; they do not establish answer quality with a real
 model — that is what the evaluation measures.
 
@@ -70,7 +81,8 @@ model — that is what the evaluation measures.
 | Generation and verification (Task 4) | `generator.py`, `verifier.py`, `citations.py`, `memory.py`, `llm_backend.py` |
 | GUI and backend (Task 5) | `app.py`, `gui_helpers.py`, `backend.py` |
 | Evaluation | `evaluation.py`, `run_evaluation.py`, `eval_data/` |
-| Diagrams | `docs/diagrams/make_diagrams.py` -> `architecture.svg`, `agent_workflow.svg` |
+| Diagrams | `docs/diagrams/make_diagrams.py` -> `architecture.svg`, `agent_workflow.svg` (`svg_to_png.js` for PNG) |
+| Screenshots, PDFs | `docs/screenshots/capture_screenshots.js`, `docs/pdf/build_pdfs.py` |
 
 Demos: `python demo_retrieval.py` (real embeddings and reranking), `python demo_orchestration.py` (conditional paths
 with rule-based stand-ins, offline).

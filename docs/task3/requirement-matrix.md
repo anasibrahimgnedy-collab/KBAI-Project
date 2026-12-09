@@ -27,3 +27,6 @@ Statuses: `VERIFIED` only with executed evidence. Evidence = pytest node names i
 | R-020 | Events/decisions consumable by Task 5, no chain-of-thought | event schema, `on_event` listener | VERIFIED (producer side) | `test_events_decisions_counters_and_listener`, `test_a_failing_event_listener_*` | Task 5 screen not built; consumption unverified. |
 | R-021 | Router/Planner/Rewriter behave sensibly with a real LLM on real questions | prompts in the three agents | BLOCKED | — | No LLM is available in this container (no torch/transformers/network model); 20-document corpus and 20 reference questions do not exist yet. Unblock: run with the team's shared LLM on the reference set and review routing/plans/rewrites. |
 | R-022 | Integration with real Generator/Verifier | contracts in `TASK3_HANDOFF.md` | BLOCKED | — | Task 4 not available; contracts proposed and tested with doubles only. |
+
+
+> **Update (Tasks 4-5 stage):** R-021 and R-022 are no longer blocked; see `docs/REQUIREMENTS_TRACE.md` for their re-assessment against the real model and the real Generator/Verifier.
