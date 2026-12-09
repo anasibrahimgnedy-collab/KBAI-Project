@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-from kb import KnowledgeBase, create_embedder
-from retriever import Retriever
-from reranker import Reranker
-from grader import Grader
+from kbai.kb import KnowledgeBase, create_embedder
+from kbai.retrieval.retriever import Retriever
+from kbai.retrieval.reranker import Reranker
+from kbai.retrieval.grader import Grader
 
 
 def chunk(cid, text, score=0.5):

@@ -11,10 +11,10 @@ must carry the label and cite nothing; (2) an LLM judgment of whether every clai
 the passages it cites and whether the question is fully answered. A failed deterministic check
 always overrides the model: the model can never turn an invalid reference into a pass.
 """
-from agent_base import LLMAgent, data_block, require_text
-from citations import numbers_in, split_claims
-from generator import GENERAL_LABEL
-from llm_json import LLMOutputError, get_enum, get_list, get_str
+from kbai.agents.agent_base import LLMAgent, data_block, require_text
+from kbai.agents.citations import numbers_in, split_claims
+from kbai.agents.generator import GENERAL_LABEL
+from kbai.llm.llm_json import LLMOutputError, get_enum, get_list, get_str
 
 VERDICTS = ('pass', 'revise', 'retrieve_more')
 MAX_CLAIMS = 8

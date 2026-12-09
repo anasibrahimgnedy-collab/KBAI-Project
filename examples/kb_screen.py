@@ -1,12 +1,16 @@
 """Screen 1 - Knowledge Base (Streamlit). Import render_knowledge_base_screen(kb)
-into the team's main app, or run this file directly:  streamlit run kb_screen.py
+into the team's main app, or run this file directly:  streamlit run examples/kb_screen.py
 """
 import os
 
 import pandas as pd
 import streamlit as st
 
-from kb import KnowledgeBase, DuplicateDocumentError, KBError, create_embedder
+import sys
+from pathlib import Path as _P
+
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # run from anywhere: make `kbai` importable
+from kbai.kb import KnowledgeBase, DuplicateDocumentError, KBError, create_embedder
 
 
 @st.cache_resource

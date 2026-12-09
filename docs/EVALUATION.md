@@ -17,7 +17,7 @@ The documents are invented (a made-up "Nile Valley University"), so a model cann
 that is deliberate, it makes the Direct LLM baseline a fair "no retrieval" control. `python eval_data/check_dataset.py`
 validates the files (required fields, category counts and behaviours, expected sources exist and contain the key facts, and the unanswerable topics have no keyword hits in the corpus).
 
-**Systems** (`evaluation.py`). All three use the same `LLMClient` object (same model, same greedy decoding), the same
+**Systems** (`kbai/evaluation.py`). All three use the same `LLMClient` object (same model, same greedy decoding), the same
 knowledge base and the same retrieval settings (hybrid, top-k 5, chunking 800/150):
 
 | System | Pipeline |

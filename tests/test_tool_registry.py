@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from kb import KnowledgeBase, create_embedder
-from retriever import Retriever
-from tool_registry import Param, ToolRegistry, build_retrieval_registry
+from kbai.kb import KnowledgeBase, create_embedder
+from kbai.retrieval.retriever import Retriever
+from kbai.orchestration.tool_registry import Param, ToolRegistry, build_retrieval_registry
 
 
 @pytest.fixture

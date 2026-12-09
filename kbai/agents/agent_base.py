@@ -8,7 +8,7 @@ invalid model output become status='error' results, never exceptions.
 import json
 import re
 
-from llm_json import LLMOutputError, parse_json_object
+from kbai.llm.llm_json import LLMOutputError, parse_json_object
 
 MAX_QUERY_CHARS = 2000
 MAX_HISTORY_MESSAGES = 8

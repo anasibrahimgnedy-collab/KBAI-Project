@@ -68,4 +68,4 @@ Written from what was observed, not from what would be convenient. Numbers refer
 * No authentication or per-user separation; do not expose the app to untrusted users.
 * Prompt-injection hardening is structural (untrusted text is passed as JSON data and the model is told not to follow
   it) plus deterministic citation checks; it has not been red-teamed.
-* `kb_screen.py` (the Task 1 screen) is kept for compatibility; `app.py` has its own Knowledge Base screen.
+* `examples/kb_screen.py` (the Task 1 screen) is kept for compatibility; `app.py` has its own Knowledge Base screen.

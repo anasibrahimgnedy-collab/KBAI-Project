@@ -7,13 +7,13 @@ evaluation (26 questions x 3 systems) is saved in `eval_results/`.
 
 | Piece | Files | Notes |
 |---|---|---|
-| Generator, Verifier | `generator.py`, `verifier.py`, `citations.py` | Aliases S1..Sn in the prompt are rewritten to `[n]` = `citations[n-1]`; deterministic checks run before the model check. |
-| Memory | `memory.py` | One JSON file, atomic writes, sessions isolated, history capped. |
-| Model backend | `llm_backend.py` | `HFChatLLM` (default `Qwen/Qwen3-1.7B`) wrapped in `LLMClient`, which counts calls, tokens and seconds; one client is shared by all agents and all three evaluated systems. |
-| JSON repair | `agent_base.py` `ask_checked` | One repair attempt that shows the model its error; `parse` callbacks must be side-effect free. |
-| Backend facade | `backend.py` `AppBackend` | The only object the GUI calls. Settings are validated before anything changes. |
-| GUI | `app.py`, `gui_helpers.py` | Six screens; env vars `KB_DATA_DIR`, `KB_LLM`, `KB_EMBEDDER`, `KB_EVAL_DIR`. |
-| Evaluation | `evaluation.py`, `run_evaluation.py`, `eval_data/` | Rule-based scoring; no model judge. |
+| Generator, Verifier | `kbai/agents/generator.py`, `kbai/agents/verifier.py`, `kbai/agents/citations.py` | Aliases S1..Sn in the prompt are rewritten to `[n]` = `citations[n-1]`; deterministic checks run before the model check. |
+| Memory | `kbai/service/memory.py` | One JSON file, atomic writes, sessions isolated, history capped. |
+| Model backend | `kbai/llm/llm_backend.py` | `HFChatLLM` (default `Qwen/Qwen3-1.7B`) wrapped in `LLMClient`, which counts calls, tokens and seconds; one client is shared by all agents and all three evaluated systems. |
+| JSON repair | `kbai/agents/agent_base.py` `ask_checked` | One repair attempt that shows the model its error; `parse` callbacks must be side-effect free. |
+| Backend facade | `kbai/service/backend.py` `AppBackend` | The only object the GUI calls. Settings are validated before anything changes. |
+| GUI | `app.py`, `kbai/gui/gui_helpers.py` | Six screens; env vars `KB_DATA_DIR`, `KB_LLM`, `KB_EMBEDDER`, `KB_EVAL_DIR`. |
+| Evaluation | `kbai/evaluation.py`, `run_evaluation.py`, `eval_data/` | Rule-based scoring; no model judge. |
 | Documentation | `docs/` | Architecture, evaluation (with results), limitations, test results, requirements trace, diagrams, screenshots. |
 | PDFs | `reports/`, built by `docs/pdf/build_pdfs.py` | Project report plus one explainer per task; numbers come from `eval_results/*.json` and pytest collection. |
 
@@ -39,7 +39,7 @@ runs are kept (`run1_baseline.*`, `latest.*`).
 ## Gotchas
 
 * Keep the same embedding model for indexing and retrieval; changing model or chunking sets `needs_rebuild`.
-* `python -m pytest -q` collects `tests/test.py` too, via `pytest.ini`.
+* `python -m pytest -q` collects `tests/test_kb.py` too, via `pytest.ini`.
 * The GUI runs a chat turn synchronously; the first question after start-up loads the models (about a minute on a CPU).
 * `docs/screenshots/capture_screenshots.js` waits for Streamlit to become idle before each shot; an earlier version
   captured greyed, stale pages.

@@ -64,14 +64,14 @@ class Svg:
 def architecture():
     s = Svg(1180, 700, 'System architecture')
     s.text(590, 28, 'Agentic RAG - system architecture', 18, 'middle', bold=True)
-    s.group(20, 45, 1140, 100, 'Presentation: Streamlit GUI (app.py + gui_helpers.py)')
+    s.group(20, 45, 1140, 100, 'Presentation: Streamlit GUI (app.py + kbai/gui)')
     for i, name in enumerate(['Knowledge Base', 'Chat', 'Sources', 'Agent Activity', 'Retrieval Settings', 'Evaluation']):
         s.box(35 + i * 187, 80, 170, 46, name, 'gui')
-    s.box(20, 175, 1140, 54, 'AppBackend (backend.py)', 'backend', 15, True,
+    s.box(20, 175, 1140, 54, 'AppBackend (kbai/service)', 'backend', 15, True,
           'documents, validated settings, sessions, chat(), token usage, evaluation context')
     s.arrow([(590, 145), (590, 175)], 'AppBackend methods only', dx=8, dy=-2)
     # row 3
-    s.group(20, 262, 620, 230, 'Orchestration (supervisor.py, shared_state.py, tool_registry.py)')
+    s.group(20, 262, 620, 230, 'Orchestration (kbai/orchestration: supervisor, shared_state, tool_registry)')
     s.box(35, 290, 590, 36, 'Supervisor: state machine, bounded retries, fallbacks, event log', 'backend', 13, True)
     for i, name in enumerate(['Router', 'Planner', 'Query\nRewriter', 'Reranker', 'Evidence\nGrader', 'Generator', 'Verifier']):
         s.box(35 + i * 85, 346, 77, 50, name, 'agent', 12)
@@ -79,14 +79,14 @@ def architecture():
     s.box(340, 420, 285, 56, 'Retriever: keyword | semantic | hybrid (RRF)\nover the local index', 'tool', 12)
     s.arrow([(320, 448), (340, 448)])
     s.arrow([(330, 229), (330, 262)], 'run(question, history)', dx=8, dy=0)
-    s.box(665, 330, 160, 110, 'KnowledgeBase (kb/)', 'backend', 13, True, 'ingest, chunk,\nembed, store')
+    s.box(665, 330, 160, 110, 'KnowledgeBase', 'backend', 13, True, 'ingest, chunk,\nembed, store')
     s.box(840, 330, 150, 110, 'Conversation\nMemory', 'backend', 13, True, 'sessions, messages,\nanswer metadata')
     s.box(1005, 330, 155, 110, 'Evaluation', 'backend', 13, True, 'Direct LLM\nTraditional RAG\nAgentic RAG')
     s.arrow([(745, 229), (745, 330)])
     s.arrow([(915, 229), (915, 330)])
     s.arrow([(1082, 229), (1082, 330)])
     s.arrow([(625, 448), (665, 420)], 'search', dx=-8, dy=22)
-    s.box(20, 520, 1140, 54, 'LLMClient (llm_backend.py): one shared local model for every agent and for all three evaluated systems', 'llm', 13, True,
+    s.box(20, 520, 1140, 54, 'LLMClient (kbai/llm): one shared local model for every agent and for all three evaluated systems', 'llm', 13, True,
           'Qwen3 via transformers, greedy decoding, call and token counters')
     s.arrow([(330, 492), (330, 520)], 'prompts (untrusted text sent as data)', dx=8, dy=-2)
     s.arrow([(1082, 440), (1082, 520)])

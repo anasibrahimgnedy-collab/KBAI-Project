@@ -1,7 +1,7 @@
 """Planner: decide simple vs complex and, for complex questions, create subquestions
 and an explicit retrieval plan."""
-from agent_base import LLMAgent, clean_overview, data_block, normalize_query, require_text
-from llm_json import LLMOutputError, get_enum, get_list, get_str
+from kbai.agents.agent_base import LLMAgent, clean_overview, data_block, normalize_query, require_text
+from kbai.llm.llm_json import LLMOutputError, get_enum, get_list, get_str
 
 DEFAULT_MAX_SUBQUESTIONS = 4
 MAX_TEXT_CHARS = 300

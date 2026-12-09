@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from kb import KnowledgeBase, create_embedder
-from retriever import Retriever, reciprocal_rank_fusion
+from kbai.kb import KnowledgeBase, create_embedder
+from kbai.retrieval.retriever import Retriever, reciprocal_rank_fusion
 
 
 @pytest.fixture

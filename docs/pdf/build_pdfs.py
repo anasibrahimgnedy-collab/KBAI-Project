@@ -21,11 +21,11 @@ SCREENS = [('01-knowledge-base.png', 'Knowledge Base'), ('02-chat.png', 'Chat'),
            ('04-agent-activity.png', 'Agent Activity'), ('05-retrieval-settings.png', 'Retrieval Settings'), ('06-evaluation.png', 'Evaluation')]
 
 T = {  # tests per task, counted from the repository
-    1: tests_in('tests/test.py'),
-    2: tests_in('test_retriever.py', 'test_evidence.py'),
-    3: tests_in('test_tool_registry.py', 'test_agents.py', 'test_supervisor.py'),
-    4: tests_in('test_task4.py'),
-    5: tests_in('test_backend_eval.py', 'test_gui.py'),
+    1: tests_in('tests/test_kb.py'),
+    2: tests_in('tests/test_retriever.py', 'tests/test_evidence.py'),
+    3: tests_in('tests/test_tool_registry.py', 'tests/test_agents.py', 'tests/test_supervisor.py'),
+    4: tests_in('tests/test_task4.py'),
+    5: tests_in('tests/test_backend_eval.py', 'tests/test_gui.py'),
 }
 TOTAL = sum(T.values())
 
@@ -50,16 +50,16 @@ def task1():
     d.p('The knowledge base turns uploaded PDF and TXT files into small overlapping text chunks, converts every chunk into a '
         'numeric vector with a pretrained embedding model, and stores the vectors and the chunk text on local disk. Every '
         'other part of the system (retrieval, agents, GUI, evaluation) reaches documents only through one class, '
-        '<b>KnowledgeBase</b> (<font face="Courier">kb/knowledge_base.py</font>). Nothing is sent to an online service.')
+        '<b>KnowledgeBase</b> (<font face="Courier">kbai/kb/knowledge_base.py</font>). Nothing is sent to an online service.')
     d.h1('2. The pipeline, step by step')
     d.table(['Step', 'What happens', 'Where'], [
-        ['1 Upload', 'The file is read as bytes. Unsupported types, empty files and unreadable PDFs are rejected with a clear message; a scanned PDF with no text says it may need OCR.', 'kb/ingestion.py'],
-        ['2 Duplicate check', 'The document id is "doc_" + the first 10 hex digits of the SHA-1 of the file content, so the same content uploaded twice is refused (DuplicateDocumentError) even under another name.', 'kb/knowledge_base.py'],
-        ['3 Extract + normalise', 'PDF text is extracted page by page (pypdf); TXT is one page. Text is Unicode-normalised (NFKC), control characters are removed, words hyphenated across line breaks are re-joined, single newlines inside a paragraph become spaces, blank lines are kept as paragraph boundaries.', 'kb/ingestion.py'],
-        ['4 Chunk', 'Text is cut into chunks of about 800 characters with 150 characters of overlap. Cuts prefer a sentence end, then a space, so a chunk rarely stops mid-word. Each chunk remembers its character range and the page(s) it touches.', 'kb/chunking.py'],
-        ['5 Embed', 'Chunks are encoded in batches with sentence-transformers all-MiniLM-L6-v2 (a multilingual model and an offline hashing embedder for tests are also available). Vectors are L2-normalised so cosine similarity is a dot product.', 'kb/embedder.py'],
-        ['6 Store', 'Vectors go into a NumPy matrix (vectors.npy); chunk text and metadata go into chunks.json; both are written to a temporary file and renamed so a crash cannot leave a half-written index.', 'kb/vector_store.py'],
-        ['7 Register', 'documents.json records name, type, size, pages, chunks, status (indexed or failed) and the error text, so the GUI can show why a file failed.', 'kb/knowledge_base.py'],
+        ['1 Upload', 'The file is read as bytes. Unsupported types, empty files and unreadable PDFs are rejected with a clear message; a scanned PDF with no text says it may need OCR.', 'kbai/kb/ingestion.py'],
+        ['2 Duplicate check', 'The document id is "doc_" + the first 10 hex digits of the SHA-1 of the file content, so the same content uploaded twice is refused (DuplicateDocumentError) even under another name.', 'kbai/kb/knowledge_base.py'],
+        ['3 Extract + normalise', 'PDF text is extracted page by page (pypdf); TXT is one page. Text is Unicode-normalised (NFKC), control characters are removed, words hyphenated across line breaks are re-joined, single newlines inside a paragraph become spaces, blank lines are kept as paragraph boundaries.', 'kbai/kb/ingestion.py'],
+        ['4 Chunk', 'Text is cut into chunks of about 800 characters with 150 characters of overlap. Cuts prefer a sentence end, then a space, so a chunk rarely stops mid-word. Each chunk remembers its character range and the page(s) it touches.', 'kbai/kb/chunking.py'],
+        ['5 Embed', 'Chunks are encoded in batches with sentence-transformers all-MiniLM-L6-v2 (a multilingual model and an offline hashing embedder for tests are also available). Vectors are L2-normalised so cosine similarity is a dot product.', 'kbai/kb/embedder.py'],
+        ['6 Store', 'Vectors go into a NumPy matrix (vectors.npy); chunk text and metadata go into chunks.json; both are written to a temporary file and renamed so a crash cannot leave a half-written index.', 'kbai/kb/vector_store.py'],
+        ['7 Register', 'documents.json records name, type, size, pages, chunks, status (indexed or failed) and the error text, so the GUI can show why a file failed.', 'kbai/kb/knowledge_base.py'],
     ], widths=[0.14, 0.68, 0.18])
     d.h1('3. What the rest of the system can ask the knowledge base')
     d.table(['Method', 'Purpose'], [
@@ -87,14 +87,14 @@ def task1():
                '<b>Failures are data.</b> A bad file produces a record with status "failed" and a readable error rather than an exception that the GUI must catch.',
                '<b>Thread safety.</b> An RLock guards mutations, because Streamlit can run several sessions in one process.'])
     d.h1('6. How it was verified')
-    d.p(f'<b>{T[1]} automated tests</b> in <font face="Courier">tests/test.py</font>: text normalisation, chunk overlap and page '
+    d.p(f'<b>{T[1]} automated tests</b> in <font face="Courier">tests/test_kb.py</font>: text normalisation, chunk overlap and page '
         'tracking, invalid chunk parameters, add / search / remove / reload from disk, invalid and duplicate files, rebuild after a '
         'chunk-size change, and PDF page numbers. The GUI test additionally uploads files through the real screen and checks the '
         'counts. In the final evaluation the knowledge base indexed the 20 evaluation documents into 74 chunks with no failures.')
     d.h1('7. Try it')
     d.code('''streamlit run app.py          # Knowledge Base screen: upload, index, inspect chunks, remove, rebuild
 python - <<'EOF'
-from kb import KnowledgeBase
+from kbai.kb import KnowledgeBase
 kb = KnowledgeBase("data")
 rec = kb.add_document("notes.txt", b"Library books are lent for 21 days.")
 print(rec.status, rec.num_chunks, kb.semantic_search("how long can I borrow a book", 3)[0]["text"])
@@ -153,9 +153,9 @@ def task2():
    -> Grader     : per sub-question covered? which chunks? what is missing?
    -> accepted_evidence + sufficient / missing_information   (to the Supervisor)''')
     d.h1('6. Verified how')
-    d.p(f'<b>{T[2]} automated tests</b> (<font face="Courier">test_retriever.py</font>, <font face="Courier">test_evidence.py</font>) cover tokenising, '
+    d.p(f'<b>{T[2]} automated tests</b> (<font face="Courier">tests/test_retriever.py</font>, <font face="Courier">tests/test_evidence.py</font>) cover tokenising, '
         'TF-IDF ranking, rank fusion, all three modes, empty and stale indexes, score validation, de-duplication, the context budget, '
-        'and the Grader\'s validation rules with scripted model output. A real-model demo (<font face="Courier">demo_retrieval.py</font>) '
+        'and the Grader\'s validation rules with scripted model output. A real-model demo (<font face="Courier">examples/demo_retrieval.py</font>) '
         'uses real embeddings and the real cross-encoder. In the final evaluation retrieval found every expected source document for the '
         f'Agentic system (retrieval recall {fmt(RUN2["summary"]["agentic_rag"]["retrieval_recall"])}) and for {fmt(RUN2["summary"]["traditional_rag"]["retrieval_recall"])} of expected '
         'documents with Traditional RAG, which retrieves once and does not rerank.')
@@ -206,12 +206,12 @@ def task3():
         'the answer, the verification verdict, counters, and an <b>event list</b> (agent, step, attempt, status, duration, summary) plus '
         'a <b>decision list</b> (what the Supervisor decided and why). The GUI\'s Agent Activity screen is a direct rendering of these two lists.')
     d.h1('5. Tool registry')
-    d.p('<font face="Courier">tool_registry.py</font> holds named tools with typed, validated parameters (<font face="Courier">Param</font>) and returns '
+    d.p('<font face="Courier">kbai/orchestration/tool_registry.py</font> holds named tools with typed, validated parameters (<font face="Courier">Param</font>) and returns '
         'structured errors instead of raising. Retrieval runs as the tool <font face="Courier">retrieve</font> (and <font face="Courier">get_chunk</font>), '
         'so unknown tools, wrong types and out-of-range values are rejected in one place.')
     d.h1('6. Safe prompting and strict JSON')
     d.p('User text, history and document text are put into prompts as a JSON data block after the marker "Data:" with the instruction that '
-        'it is untrusted. Model replies are parsed by <font face="Courier">llm_json.py</font>: wrong types, unknown enum values, missing fields and oversized text '
+        'it is untrusted. Model replies are parsed by <font face="Courier">kbai/llm/llm_json.py</font>: wrong types, unknown enum values, missing fields and oversized text '
         'raise an error. A malformed reply gets one repair attempt (the model sees the error and its rejected reply); there are no silent defaults.')
     d.h1('7. Verified how')
     d.p(f'<b>{T[3]} automated tests</b>: the tool registry, each agent with scripted model output (valid, malformed, hostile), and the Supervisor on '
@@ -262,7 +262,7 @@ def task4():
         'treated as empty rather than crashing. The history passed to the Router and Rewriter is capped (last 8 messages, each clipped), so a long chat cannot overflow the prompt. '
         'Sessions are isolated: one conversation\'s history never reaches another (tested).')
     d.h1('6. Model backend')
-    d.p('<font face="Courier">llm_backend.py</font> wraps a local Hugging Face chat model (default Qwen3-1.7B, greedy decoding, reasoning mode off, '
+    d.p('<font face="Courier">kbai/llm/llm_backend.py</font> wraps a local Hugging Face chat model (default Qwen3-1.7B, greedy decoding, reasoning mode off, '
         'any hidden reasoning stripped) in an <b>LLMClient</b> that counts calls, prompt tokens, completion tokens and seconds. One client is shared by every '
         'agent and by all three evaluated systems, so comparisons are fair and costs are measurable.')
     d.h1('7. What real-model testing changed')
@@ -270,7 +270,7 @@ def task4():
                '<b>Generator style.</b> A first prompt produced rambling, repeated, over-cited answers; the stricter rules above fixed the style. The small model still makes arithmetic and number-selection errors (it used the graduate tuition rate in one question), which the Verifier did not catch.',
                '<b>INSUFFICIENT detection</b> was widened after the model answered "...Therefore, the answer is INSUFFICIENT." instead of replying with the single word.'])
     d.h1('8. Verified how')
-    d.p(f'<b>{T[4]} automated tests</b> in <font face="Courier">test_task4.py</font>: alias rewriting, unknown markers, claim splitting, each Generator mode, the '
+    d.p(f'<b>{T[4]} automated tests</b> in <font face="Courier">tests/test_task4.py</font>: alias rewriting, unknown markers, claim splitting, each Generator mode, the '
         'INSUFFICIENT marker, every deterministic Verifier check, shared-passage prompts, the repair attempt (success, bounded, no invented default), memory '
         'persistence and corruption, and integration tests where the real Generator and Verifier run inside the Supervisor.')
     d.h1('9. Limits')
@@ -319,7 +319,7 @@ def task5():
               'the Direct LLM. Agentic RAG matched Traditional on single-document questions and retrieved every expected document, but lost points on multi-document and follow-up '
               'questions and on technical failures. The full analysis is in the project report.')
     d.h1('6. Verified how')
-    d.p(f'<b>{T[5]} automated tests</b> (<font face="Courier">test_backend_eval.py</font>, <font face="Courier">test_gui.py</font>): upload outcomes, settings validation and persistence, '
+    d.p(f'<b>{T[5]} automated tests</b> (<font face="Courier">tests/test_backend_eval.py</font>, <font face="Courier">tests/test_gui.py</font>): upload outcomes, settings validation and persistence, '
         'chunk-rebuild on settings change, session isolation, empty and stale indexes, the scoring functions for each expected behaviour, the three systems running on the same questions, '
         'one failing case not aborting a run, and headless Streamlit (AppTest) walks through all six screens including a real small evaluation run from the GUI. '
         'The screenshots in the report were captured from the running application with the real models.')
@@ -380,11 +380,11 @@ def report():
         'One shared language-model client serves every agent and every evaluated system. All state is stored locally as files.')
     d.image(str(DIAGRAMS / 'architecture.png'), caption='System architecture')
     d.table(['Task', 'Delivered', 'Main files', 'Tests'], [
-        ['1 Knowledge base', 'ingestion (PDF/TXT), chunking, embeddings, local vector store, rebuild', 'kb/', str(T[1])],
-        ['2 Retrieval + evidence', 'keyword / semantic / hybrid retrieval, cross-encoder reranker, evidence grader', 'retriever.py, reranker.py, grader.py', str(T[2])],
-        ['3 Agents + orchestration', 'Supervisor, Router, Planner, Query Rewriter, shared state, tool registry', 'supervisor.py, router.py, planner.py, query_rewriter.py, tool_registry.py', str(T[3])],
-        ['4 Generation + verification', 'Generator, Verifier, citations, memory, model backend', 'generator.py, verifier.py, citations.py, memory.py, llm_backend.py', str(T[4])],
-        ['5 GUI + evaluation', 'six screens, backend facade, three-system evaluation, dataset', 'app.py, backend.py, evaluation.py, eval_data/', str(T[5])],
+        ['1 Knowledge base', 'ingestion (PDF/TXT), chunking, embeddings, local vector store, rebuild', 'kbai/kb/', str(T[1])],
+        ['2 Retrieval + evidence', 'keyword / semantic / hybrid retrieval, cross-encoder reranker, evidence grader', 'kbai/retrieval/retriever.py, kbai/retrieval/reranker.py, kbai/retrieval/grader.py', str(T[2])],
+        ['3 Agents + orchestration', 'Supervisor, Router, Planner, Query Rewriter, shared state, tool registry', 'kbai/orchestration/supervisor.py, kbai/agents/router.py, kbai/agents/planner.py, kbai/agents/query_rewriter.py, kbai/orchestration/tool_registry.py', str(T[3])],
+        ['4 Generation + verification', 'Generator, Verifier, citations, memory, model backend', 'kbai/agents/generator.py, kbai/agents/verifier.py, kbai/agents/citations.py, kbai/service/memory.py, kbai/llm/llm_backend.py', str(T[4])],
+        ['5 GUI + evaluation', 'six screens, backend facade, three-system evaluation, dataset', 'app.py, kbai/service/backend.py, kbai/evaluation.py, eval_data/', str(T[5])],
     ], widths=[0.17, 0.38, 0.35, 0.10])
 
     d.h1('3. How a question is answered')
@@ -454,9 +454,9 @@ def report():
 
     d.h1('8. Testing')
     d.table(['Task', 'Test files', 'Tests'], [
-        ['1', 'tests/test.py', str(T[1])], ['2', 'test_retriever.py, test_evidence.py', str(T[2])],
-        ['3', 'test_tool_registry.py, test_agents.py, test_supervisor.py', str(T[3])], ['4', 'test_task4.py', str(T[4])],
-        ['5', 'test_backend_eval.py, test_gui.py', str(T[5])], ['Total', '', str(TOTAL)]], widths=[0.12, 0.70, 0.18])
+        ['1', 'tests/test_kb.py', str(T[1])], ['2', 'tests/test_retriever.py, tests/test_evidence.py', str(T[2])],
+        ['3', 'tests/test_tool_registry.py, tests/test_agents.py, tests/test_supervisor.py', str(T[3])], ['4', 'tests/test_task4.py', str(T[4])],
+        ['5', 'tests/test_backend_eval.py, tests/test_gui.py', str(T[5])], ['Total', '', str(TOTAL)]], widths=[0.12, 0.70, 0.18])
     d.p('All tests are offline and deterministic. They show that the code does what it specifies (including failure paths, and mutation checks that confirm the tests can fail); they do '
         'not show answer quality with a real model, which the evaluation measures. Real-model behaviour was checked separately: a 14-case routing check '
         '(route 12/14, follow-up detection 14/14, complexity 14/14 after one prompt revision from 7/14), two smoke evaluations and two full evaluations, which found and fixed the JSON-repair and prompt problems described in the task documents.')

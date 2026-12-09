@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from backend import AppBackend
-from evaluation import (SYSTEMS, claim_supported, evaluate, fact_present, failed_cases, index_corpus,
+from kbai.service.backend import AppBackend
+from kbai.evaluation import (SYSTEMS, claim_supported, evaluate, fact_present, failed_cases, index_corpus,
                         is_abstention, is_clarification, key_fact_recall, load_questions, score, summarize,
                         to_markdown)
-from llm_backend import LLMClient, strip_reasoning
-from reranker import Reranker
+from kbai.llm.llm_backend import LLMClient, strip_reasoning
+from kbai.retrieval.reranker import Reranker
 
-DATA = Path(__file__).parent / 'eval_data'
+DATA = Path(__file__).resolve().parent.parent / 'eval_data'
 
 
 def scripted(prompt):
@@ -282,7 +282,7 @@ def test_three_systems_run_on_the_same_questions_and_summarize(backend):
 
 
 def test_one_broken_case_does_not_abort_the_evaluation(backend, monkeypatch):
-    import evaluation
+    from kbai import evaluation
     upload(backend)
     monkeypatch.setitem(evaluation.RUNNERS, 'direct_llm', lambda q, ctx: 1 / 0)
     ctx = {**backend.evaluation_context(), 'settings': {}}

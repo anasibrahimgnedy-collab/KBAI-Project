@@ -6,11 +6,11 @@ import json
 import numpy as np
 import pytest
 
-from kb import KnowledgeBase, create_embedder
-from reranker import Reranker
-from shared_state import OrchestratorConfig, SharedState
-from supervisor import Supervisor, build_supervisor
-from tool_registry import build_retrieval_registry
+from kbai.kb import KnowledgeBase, create_embedder
+from kbai.retrieval.reranker import Reranker
+from kbai.orchestration.shared_state import OrchestratorConfig, SharedState
+from kbai.orchestration.supervisor import Supervisor, build_supervisor
+from kbai.orchestration.tool_registry import build_retrieval_registry
 
 ERR = {'status': 'error', 'error': 'boom'}
 
@@ -533,7 +533,7 @@ def test_constructor_requires_all_agents_and_the_retrieve_tool():
     registry = build_retrieval_registry(Fake())
     with pytest.raises(ValueError):
         Supervisor({k: v for k, v in agents.items() if k != 'verifier'}, registry)
-    from tool_registry import ToolRegistry
+    from kbai.orchestration.tool_registry import ToolRegistry
     with pytest.raises(ValueError):
         Supervisor(agents, ToolRegistry())
 

@@ -2,12 +2,12 @@
 
 ## Files and execution
 
-Place the six Python files from this package at the project root, alongside `kb_screen.py` and the `kb/` package. Keep Task 1's files unchanged. No new runtime dependencies are required beyond Task 1's requirements. The optional model demo additionally uses PyTorch and Transformers (dependencies of sentence-transformers).
+Place the six Python files from this package at the project root, alongside `examples/kb_screen.py` and the `kbai/kb/` package. Keep Task 1's files unchanged. No new runtime dependencies are required beyond Task 1's requirements. The optional model demo additionally uses PyTorch and Transformers (dependencies of sentence-transformers).
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m pytest tests/test.py test_retriever.py test_evidence.py -v
-python demo_retrieval.py --grade
+python -m pytest tests/test_kb.py tests/test_retriever.py tests/test_evidence.py -v
+python examples/demo_retrieval.py --grade
 ```
 
 The unit tests use a hashing embedder and injected model doubles; the demo uses four fictional documents in a temporary index, the real MiniLM embedding model, the real cross-encoder and an optional temporary Qwen3-0.6B LLM. It does not modify the team's index. The demo prints expected and actual coverage and accepted source-set matches. Qwen is a demo choice, not a production dependency or team model requirement.

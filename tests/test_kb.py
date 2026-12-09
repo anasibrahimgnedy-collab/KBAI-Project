@@ -1,9 +1,9 @@
 import io
 import pytest
 
-from kb import KnowledgeBase, create_embedder, DuplicateDocumentError
-from kb.chunking import chunk_pages
-from kb.ingestion import normalize_text, extract_pages, IngestionError
+from kbai.kb import KnowledgeBase, create_embedder, DuplicateDocumentError
+from kbai.kb.chunking import chunk_pages
+from kbai.kb.ingestion import normalize_text, extract_pages, IngestionError
 
 LONG = ("The university requires students to complete 120 credit hours. " * 30 +
         "\n\nAttendance below 75 percent leads to a failing grade. " * 20)

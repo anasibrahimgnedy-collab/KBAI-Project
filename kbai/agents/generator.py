@@ -10,9 +10,9 @@ Contract with the Supervisor (state keys -> result fields):
 """
 import re
 
-from agent_base import LLMAgent, clean_history, data_block, require_text
-from citations import evidence_aliases, rewrite_citations, source_label, split_claims, strip_markers
-from llm_json import LLMOutputError
+from kbai.agents.agent_base import LLMAgent, clean_history, data_block, require_text
+from kbai.agents.citations import evidence_aliases, rewrite_citations, source_label, split_claims, strip_markers
+from kbai.llm.llm_json import LLMOutputError
 
 GENERAL_LABEL = '[General knowledge - not from the uploaded documents]'
 INSUFFICIENT = 'INSUFFICIENT'

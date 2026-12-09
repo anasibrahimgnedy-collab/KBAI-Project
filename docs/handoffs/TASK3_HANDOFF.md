@@ -6,20 +6,20 @@ Place these files at the project root next to Task 1/2's files (all Task 1 and T
 
 | File | Purpose |
 |---|---|
-| `llm_json.py` | Strict validation of LLM JSON (single Markdown fence allowed, no surrounding prose, strict booleans/enums). |
-| `agent_base.py` | `BaseAgent` / `LLMAgent`, input cleaning (history, KB overview), `normalize_query`. |
-| `tool_registry.py` | `ToolRegistry`, `Param`, `build_retrieval_registry()` (tools `retrieve`, `get_chunk`). |
-| `shared_state.py` | `SharedState` schema and `OrchestratorConfig` (all limits). |
-| `router.py`, `planner.py`, `query_rewriter.py` | The three LLM agents of this task. |
-| `supervisor.py` | `Supervisor`, `Step`, `build_supervisor()`. |
-| `test_tool_registry.py`, `test_agents.py`, `test_supervisor.py` | 164 tests. |
-| `demo_orchestration.py` | Offline demo with **rule-based stand-ins** (not a model evaluation). |
+| `kbai/llm/llm_json.py` | Strict validation of LLM JSON (single Markdown fence allowed, no surrounding prose, strict booleans/enums). |
+| `kbai/agents/agent_base.py` | `BaseAgent` / `LLMAgent`, input cleaning (history, KB overview), `normalize_query`. |
+| `kbai/orchestration/tool_registry.py` | `ToolRegistry`, `Param`, `build_retrieval_registry()` (tools `retrieve`, `get_chunk`). |
+| `kbai/orchestration/shared_state.py` | `SharedState` schema and `OrchestratorConfig` (all limits). |
+| `kbai/agents/router.py`, `kbai/agents/planner.py`, `kbai/agents/query_rewriter.py` | The three LLM agents of this task. |
+| `kbai/orchestration/supervisor.py` | `Supervisor`, `Step`, `build_supervisor()`. |
+| `tests/test_tool_registry.py`, `tests/test_agents.py`, `tests/test_supervisor.py` | 164 tests. |
+| `examples/demo_orchestration.py` | Offline demo with **rule-based stand-ins** (not a model evaluation). |
 
 No new dependencies. No LangChain/LangGraph/CrewAI/AutoGen/LlamaIndex.
 
 ```powershell
-python -m pytest tests/test.py test_retriever.py test_evidence.py test_tool_registry.py test_agents.py test_supervisor.py -v
-python demo_orchestration.py
+python -m pytest tests/test_kb.py tests/test_retriever.py tests/test_evidence.py tests/test_tool_registry.py tests/test_agents.py tests/test_supervisor.py -v
+python examples/demo_orchestration.py
 ```
 
 ## Using the Supervisor (for Tasks 4 and 5)
@@ -108,7 +108,7 @@ a deep copy containing only the keys below and re-validates every field it relie
 | `Planner(llm)` | `query`; (`max_subquestions`=4, `kb_overview`) | `complexity`, `subquestions`, `retrieval_plan` [`{subquestion, query}`], `summary`, `notes` |
 | `QueryRewriter(llm)` `mode='followup'` | `query`, `history` | `standalone_question`, `needs_clarification`, `clarification_question`, `summary` |
 | `QueryRewriter(llm)` `mode='retry'` | `query`; (`missing_subquestions`, `missing_information`, `queries_tried`, `max_queries`=3) | `queries` [`{subquestion, query}`], `dropped`, `exhausted`, `summary` |
-| Retriever / Reranker / Grader | as in `TASK2_HANDOFF.md` | unchanged |
+| Retriever / Reranker / Grader | as in `docs/handoffs/TASK2_HANDOFF.md` | unchanged |
 
 Router/Planner/Rewriter: `kb_overview = {'documents': n, 'names': [...]}`; the Supervisor builds it from the KB. Planner and Rewriter
 never repeat a query: normalized text (case, punctuation, spacing ignored) is compared with everything already tried.
@@ -141,7 +141,7 @@ nonempty strings, applies defaults, and always returns `{'status', 'tool', 'resu
 * 215 automated tests pass in the audit container: 51 earlier (Tasks 1–2) + 16 registry + 76 agent + 72 Supervisor. Tests use scripted doubles and the hashing embedder.
   Fifteen deliberately injected Supervisor bugs (e.g. no duplicate-query guard, ignored limits, disabled citation check) were all caught by the suite.
 * **Not verified with a real LLM**: Router/Planner/Rewriter prompt quality (routing accuracy, subquestion quality, rewrite usefulness) is unmeasured; small local models may produce JSON that is rejected (the Supervisor then retries once and falls back as described). Measure on the team's 20 reference questions once the shared LLM and dataset exist, and tune prompts/limits.
-* Generator/Verifier (Task 4), the GUI and evaluation (Task 5) are not part of this package; `demo_orchestration.py` uses placeholders for them.
+* Generator/Verifier (Task 4), the GUI and evaluation (Task 5) are not part of this package; `examples/demo_orchestration.py` uses placeholders for them.
 * Rewriter retry deduplication is by exact normalized text; paraphrases are legitimate "new" queries.
 * `Supervisor.run()` keeps no per-run state on the instance, so one instance can serve many sessions. Concurrent runs were not tested, and the KnowledgeBase must not be mutated during a run (Task 2 note).
 

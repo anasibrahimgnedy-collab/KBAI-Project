@@ -4,17 +4,17 @@ Executed on 2026-12-09 in the project's working copy (Python 3.13, numpy 2.5.3, 
 transformers 5.27.0, sentence-transformers 6.3.0, streamlit 1.68.0, pytest 9.1.1).
 
 ```
-python -m pytest -q          # pytest.ini also collects tests/test.py
+python -m pytest -q          # pytest.ini also collects tests/test_kb.py
 305 passed in 2.5 s
 ```
 
 | Task | Files | Tests | Result |
 |---|---|---|---|
-| 1 Knowledge base | `tests/test.py` | 7 | passed |
-| 2 Retrieval and evidence | `test_retriever.py`, `test_evidence.py` | 14 + 30 = 44 | passed |
-| 3 Agents and orchestration | `test_tool_registry.py`, `test_agents.py`, `test_supervisor.py` | 16 + 76 + 72 = 164 | passed |
-| 4 Generation, verification, memory | `test_task4.py` | 51 | passed |
-| 5 Backend, GUI, evaluation | `test_backend_eval.py`, `test_gui.py` | 28 + 11 = 39 | passed |
+| 1 Knowledge base | `tests/test_kb.py` | 7 | passed |
+| 2 Retrieval and evidence | `tests/test_retriever.py`, `tests/test_evidence.py` | 14 + 30 = 44 | passed |
+| 3 Agents and orchestration | `tests/test_tool_registry.py`, `tests/test_agents.py`, `tests/test_supervisor.py` | 16 + 76 + 72 = 164 | passed |
+| 4 Generation, verification, memory | `tests/test_task4.py` | 51 | passed |
+| 5 Backend, GUI, evaluation | `tests/test_backend_eval.py`, `tests/test_gui.py` | 28 + 11 = 39 | passed |
 | **Total** | | **305** | **all passed** |
 
 ## What the tests establish
