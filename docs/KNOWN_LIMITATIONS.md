@@ -12,13 +12,14 @@ Written from what was observed, not from what would be convenient. Numbers refer
     (the graduate rate) instead of 3,500 EGP, and the Verifier passed it. The faithfulness metric did not catch it
     either, because 5,000 does occur in a cited passage (see below).
   * *Ambiguity detection.* The Router asked for clarification on none of the three ambiguous questions in the
-    evaluation, in either run (on a separate 14-case routing check it routed 12 of 14 correctly; its two misses were
-    vague questions). Direct LLM asked for clarification more often than either RAG system because it has no documents
+    evaluation, in either run (on a separate 14-case routing check it routed 12 of 14 correctly after one prompt revision, 7 of 14
+    with the first prompt; the two remaining misses were vague questions). Direct LLM asked for clarification more often than either RAG system because it has no documents
     to pull it toward an answer.
   * *Follow-up rewriting.* One follow-up lost the key word ("And for graduate students?") when rewritten.
   * *Malformed JSON.* The model sometimes emits near-valid JSON or breaks a schema rule. Every agent gets one repair
-    attempt that shows the model its error; some replies stay invalid and the step then fails (reported as
-    `status: failed`, never hidden).
+    attempt that shows the model its error. The repair reduced agentic failed runs from 4 (run 1) to 3 (run 2) of 26:
+    it fixed one grader reply but the model repeated its mistake on two others, and a verifier reply stayed invalid.
+    Such steps fail as `status: failed`, never hidden.
 * **The Verifier is the same model as the Generator.** It cannot reliably catch the Generator's own blind spots. Its
   deterministic checks (citation validity, markers, labels) are reliable; its judgement of whether a claim is true is
   only as good as the model.
@@ -28,8 +29,8 @@ Written from what was observed, not from what would be convenient. Numbers refer
 
 ## Orchestration behaviour
 
-* **Agentic RAG is slow**: about 5 model calls and 125 s per question on a CPU in run 1, against 1 call and 24 s for
-  Traditional RAG. Questions whose evidence is judged insufficient run all retrieval rounds (up to 3) before stopping,
+* **Agentic RAG is slow**: on average 6.1 model calls and 134 s per question on a CPU in run 2 (125 s in run 1),
+  against 1 call and 24 s for Traditional RAG. Questions whose evidence is judged insufficient run all retrieval rounds (up to 3) before stopping,
   which took 3-5 minutes each.
 * **The Grader can be too strict.** For two multi-document questions the retry loop ran to its limit and the system
   answered "not enough evidence" although retrieval had found every expected document (retrieval recall 1.0) and
