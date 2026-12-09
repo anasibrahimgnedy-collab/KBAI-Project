@@ -1,0 +1,26 @@
+NVU Attendance Policy
+
+Regular attendance is a condition for success at Nile Valley University. This policy applies to all lectures, tutorials and laboratory sessions in undergraduate courses.
+
+1. Minimum Attendance
+Students must attend at least 75% of the scheduled sessions of every course. Attendance is recorded at the start of each session through a QR code check-in, which closes after 10 minutes. A student who arrives more than 15 minutes late is recorded as absent.
+
+2. Warnings and Denial
+The instructor issues the following notices through NVU Connect:
+- First warning when absences reach 10% of the sessions.
+- Second warning when absences reach 15% of the sessions.
+- Denial when absences exceed 25% of the sessions.
+A student who is denied receives the grade DN in the course, is not allowed to sit the final exam, and the DN counts as an F in the CGPA. The student must repeat the course.
+
+3. Excused Absences
+An absence is excused only if the student submits supporting documents to the Office of Student Affairs within 5 working days of returning to class. Accepted reasons are:
+- Illness, supported by a stamped medical certificate.
+- Death of a first-degree relative, which gives up to 3 days of leave.
+- An official university activity, supported by a letter from the Dean.
+Excused absences do not count toward the 25% limit. However, a student who misses more than 40% of the sessions of a course, even with excuses, must withdraw from that course.
+
+4. Laboratory Sessions
+A missed laboratory session may be made up only with the instructor's approval and within one week of the missed session. Each laboratory session that is not made up counts as an absence.
+
+5. Responsibility
+Students are responsible for checking their attendance record on NVU Connect every week. Disputes about recorded absences must be raised with the instructor before the end of week 12. Instructors may not change attendance records after the final exam period begins.

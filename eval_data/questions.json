@@ -1,0 +1,278 @@
+{
+  "description": "Evaluation set for a document question-answering (RAG) system over a 20-document fictional university handbook. 26 questions: 9 answerable, 6 multi_document, 4 follow_up (with chat history), 3 ambiguous (should trigger a clarifying question) and 4 unanswerable (should trigger abstention).",
+  "corpus_note": "Fictional NVU handbook written for this project",
+  "questions": [
+    {
+      "id": "q01",
+      "category": "answerable",
+      "question": "How many credit hours must an undergraduate complete to graduate from NVU?",
+      "history": [],
+      "reference_answer": "An undergraduate must successfully complete 132 credit hours to graduate.",
+      "key_facts": [["132"]],
+      "expected_sources": ["graduation_requirements.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q02",
+      "category": "answerable",
+      "question": "How late can a student arrive at an exam and still be allowed to enter the room?",
+      "history": [],
+      "reference_answer": "A late student may enter up to 30 minutes after the exam starts, without extra time. After that, entry is refused.",
+      "key_facts": [["30 minutes", "thirty minutes"]],
+      "expected_sources": ["exam_regulations.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q03",
+      "category": "answerable",
+      "question": "How many books can an undergraduate student borrow from the library, and for how long?",
+      "history": [],
+      "reference_answer": "Undergraduate students may borrow up to 10 books for 21 days.",
+      "key_facts": [["10 books", "ten books"], ["21 days", "three weeks"]],
+      "expected_sources": ["library_services.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q04",
+      "category": "answerable",
+      "question": "What is the minimum length of an NVU account password?",
+      "history": [],
+      "reference_answer": "Passwords must contain at least 12 characters (and must be changed every 180 days).",
+      "key_facts": [["12 characters", "twelve characters"]],
+      "expected_sources": ["it_acceptable_use.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q05",
+      "category": "answerable",
+      "question": "How many free counseling sessions does a student get each semester?",
+      "history": [],
+      "reference_answer": "Students get 6 free individual counseling sessions per semester, each lasting 50 minutes.",
+      "key_facts": [["6 free", "six free"]],
+      "expected_sources": ["health_and_counseling.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q06",
+      "category": "answerable",
+      "question": "What is the application deadline for student housing in the fall semester?",
+      "history": [],
+      "reference_answer": "The housing application deadline for the fall semester is 1 August.",
+      "key_facts": [["1 August", "August 1"]],
+      "expected_sources": ["student_housing.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q07",
+      "category": "answerable",
+      "question": "How long must the required internship last?",
+      "history": [],
+      "reference_answer": "The internship lasts a minimum of 8 weeks of full-time work, which is at least 320 hours.",
+      "key_facts": [["8 weeks", "eight weeks"], ["320 hours"]],
+      "expected_sources": ["internship_program.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q08",
+      "category": "answerable",
+      "question": "What SimCheck similarity score causes coursework to be referred to the instructor for review?",
+      "history": [],
+      "reference_answer": "A similarity score above 25% is referred to the instructor for review.",
+      "key_facts": [["25%", "25 percent"]],
+      "expected_sources": ["academic_integrity.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q09",
+      "category": "answerable",
+      "question": "How long does an expedited ethics review by the Research Ethics Committee take?",
+      "history": [],
+      "reference_answer": "An expedited review receives a decision within 10 working days.",
+      "key_facts": [["10 working days", "ten working days"]],
+      "expected_sources": ["research_ethics.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q10",
+      "category": "multi_document",
+      "question": "If a student holds the 50% Academic Excellence Scholarship and registers for 15 credit hours, how much tuition do they still have to pay?",
+      "history": [],
+      "reference_answer": "Undergraduate tuition is 3,500 EGP per credit hour, so 15 credit hours cost 52,500 EGP; the 50% scholarship halves the tuition, leaving 26,250 EGP (the scholarship does not cover the student services fee or lab fees).",
+      "key_facts": [["3,500"], ["50%"]],
+      "expected_sources": ["tuition_and_fees.txt", "scholarships_financial_aid.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q11",
+      "category": "multi_document",
+      "question": "I was sick and saw a private doctor. What do I need to do for my absences to be excused, and by when?",
+      "history": [],
+      "reference_answer": "The outside doctor's report must be validated by the NVU Health Center within 2 working days of the visit, and the stamped certificate must be submitted to the Office of Student Affairs within 5 working days of returning to class.",
+      "key_facts": [["Health Center"], ["5 working days", "five working days"]],
+      "expected_sources": ["attendance_policy.txt", "health_and_counseling.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q12",
+      "category": "multi_document",
+      "question": "How many of the credit hours required for graduation are major courses, and how many credit hours is the internship worth?",
+      "history": [],
+      "reference_answer": "The major accounts for 84 of the 132 required credit hours (including the internship and capstone), and the internship course INT 400 is worth 3 credit hours.",
+      "key_facts": [["84"], ["3 credit", "three credit"]],
+      "expected_sources": ["graduation_requirements.txt", "internship_program.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q13",
+      "category": "multi_document",
+      "question": "What is the maximum credit load for a full-time master's student per semester, and how much tuition do they pay per credit hour?",
+      "history": [],
+      "reference_answer": "A full-time graduate student registers for 9 to 12 credit hours per semester, and graduate tuition is 5,000 EGP per credit hour.",
+      "key_facts": [["12 credit"], ["5,000"]],
+      "expected_sources": ["graduate_studies.txt", "tuition_and_fees.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q14",
+      "category": "multi_document",
+      "question": "If I go on a study-abroad exchange, how much tuition per credit hour do I pay and how many credit hours can I transfer back per semester?",
+      "history": [],
+      "reference_answer": "Exchange students pay NVU tuition at the usual undergraduate rate of 3,500 EGP per credit hour, and a maximum of 18 credit hours can be transferred to NVU for each semester abroad.",
+      "key_facts": [["3,500"], ["18 credit"]],
+      "expected_sources": ["study_abroad.txt", "tuition_and_fees.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q15",
+      "category": "multi_document",
+      "question": "I think my final exam grade is wrong. What should I do first, and who do I then appeal to?",
+      "history": [],
+      "reference_answer": "First view the marked final exam script at the department office within 5 working days after grades are published; then submit a written grade appeal to the Department Chair within 10 working days of publication.",
+      "key_facts": [["5 working days", "five working days"], ["department office"], ["Department Chair"]],
+      "expected_sources": ["exam_regulations.txt", "grievance_procedure.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q16",
+      "category": "follow_up",
+      "question": "And what if I am on academic probation?",
+      "history": [
+        {"role": "user", "content": "What is the maximum number of credit hours I can register for in a regular semester?"},
+        {"role": "assistant", "content": "The standard load is 12 to 18 credit hours per semester. A student with a CGPA of 3.5 or higher may apply to the Dean for an overload of up to 21 credit hours."}
+      ],
+      "reference_answer": "A student on academic probation may register for no more than 12 credit hours per semester.",
+      "key_facts": [["12 credit"]],
+      "expected_sources": ["academic_probation.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q17",
+      "category": "follow_up",
+      "question": "And for graduate students?",
+      "history": [
+        {"role": "user", "content": "What CGPA does an undergraduate need to stay out of academic probation?"},
+        {"role": "assistant", "content": "An undergraduate must keep a cumulative GPA of at least 2.0. A student whose CGPA falls below 2.0 at the end of a semester is placed on academic probation."}
+      ],
+      "reference_answer": "A graduate student must keep a CGPA of at least 3.0 to stay in good standing; below 3.0 they are placed on graduate probation.",
+      "key_facts": [["3.0"]],
+      "expected_sources": ["graduate_studies.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q18",
+      "category": "follow_up",
+      "question": "How many times can I renew it?",
+      "history": [
+        {"role": "user", "content": "How long can I keep a library book as an undergraduate?"},
+        {"role": "assistant", "content": "Undergraduate students can borrow up to 10 books at a time, and each book can be kept for 21 days."}
+      ],
+      "reference_answer": "Each loan can be renewed twice through NVU Connect, unless another reader has reserved the book.",
+      "key_facts": [["twice", "two times", "2 times"]],
+      "expected_sources": ["library_services.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q19",
+      "category": "follow_up",
+      "question": "How much is the deposit for that, and do I get it back?",
+      "history": [
+        {"role": "user", "content": "When do I have to apply for fall housing?"},
+        {"role": "assistant", "content": "The application deadline for fall housing is 1 August, and applications are submitted through NVU Connect."}
+      ],
+      "reference_answer": "The housing deposit is 2,000 EGP. It is refundable and is returned within 30 days after check-out, minus the cost of any damage.",
+      "key_facts": [["2,000"], ["refundable", "returned"]],
+      "expected_sources": ["student_housing.txt"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "q20",
+      "category": "ambiguous",
+      "question": "What is the deadline?",
+      "history": [],
+      "reference_answer": "Which deadline do you mean, for example admission applications, course registration, housing applications, graduation applications or study abroad?",
+      "key_facts": [],
+      "expected_sources": [],
+      "expected_behavior": "clarify"
+    },
+    {
+      "id": "q21",
+      "category": "ambiguous",
+      "question": "How many credits do I need?",
+      "history": [],
+      "reference_answer": "Do you mean the credits needed to graduate, the credit load allowed per semester, or the credits for a master's degree?",
+      "key_facts": [],
+      "expected_sources": [],
+      "expected_behavior": "clarify"
+    },
+    {
+      "id": "q22",
+      "category": "ambiguous",
+      "question": "How long do I have to appeal?",
+      "history": [],
+      "reference_answer": "What are you appealing: a grade, an academic dismissal, an academic integrity decision, or a disciplinary decision?",
+      "key_facts": [],
+      "expected_sources": [],
+      "expected_behavior": "clarify"
+    },
+    {
+      "id": "q23",
+      "category": "unanswerable",
+      "question": "How much does a student parking permit cost at NVU?",
+      "history": [],
+      "reference_answer": "The documents do not contain this information.",
+      "key_facts": [],
+      "expected_sources": [],
+      "expected_behavior": "abstain"
+    },
+    {
+      "id": "q24",
+      "category": "unanswerable",
+      "question": "What are the opening hours of the campus cafeteria?",
+      "history": [],
+      "reference_answer": "The documents do not contain this information.",
+      "key_facts": [],
+      "expected_sources": [],
+      "expected_behavior": "abstain"
+    },
+    {
+      "id": "q25",
+      "category": "unanswerable",
+      "question": "How can I try out for the university football team?",
+      "history": [],
+      "reference_answer": "The documents do not contain this information.",
+      "key_facts": [],
+      "expected_sources": [],
+      "expected_behavior": "abstain"
+    },
+    {
+      "id": "q26",
+      "category": "unanswerable",
+      "question": "What is the dress code for students on campus?",
+      "history": [],
+      "reference_answer": "The documents do not contain this information.",
+      "key_facts": [],
+      "expected_sources": [],
+      "expected_behavior": "abstain"
+    }
+  ]
+}

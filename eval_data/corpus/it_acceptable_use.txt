@@ -1,0 +1,31 @@
+NVU IT Acceptable Use Policy
+
+This policy governs the use of computers, networks and online services provided by Nile Valley University (NVU). The IT Service Desk manages all accounts.
+
+1. Accounts and Passwords
+Every student receives an NVU account when enrolled. Passwords must contain at least 12 characters and must be changed every 180 days. Multi-factor authentication is mandatory for email, NVU Connect and the VPN. Credentials must never be shared, even with friends or classmates.
+
+2. Network
+Students connect to the wireless network called NVU-Secure using their university account. Each student may register up to 5 devices at the same time. Connecting personal routers or access points is not permitted.
+
+3. Storage and Printing
+Each student has 100 GB of cloud storage on NVU Drive. Printing is limited to 300 pages per semester; additional pages cost 1 EGP each.
+
+4. Prohibited Activities
+- Accessing, copying or sharing copyrighted material without permission.
+- Mining cryptocurrency or running servers on university equipment.
+- Scanning the network or trying to bypass security controls.
+- Sending harassing, threatening or bulk unsolicited messages.
+- Using another person's account.
+
+5. Reporting Incidents
+A lost device, a suspected account compromise or a phishing message must be reported to the IT Service Desk within 24 hours. The Service Desk is reachable at itdesk@nvu.edu.eg or on extension 4100, and answers requests within 1 business day.
+
+6. Monitoring and Privacy
+NVU does not read the content of personal files, but it logs network activity for security and may inspect traffic to investigate an incident.
+
+7. Consequences
+A first minor violation leads to a written warning. Repeated or serious violations lead to suspension of the account and referral to the Dean of Student Affairs under the Student Conduct Code.
+
+8. End of Study
+Student accounts are deactivated 90 days after graduation or withdrawal. Students should move personal files from NVU Drive before this date.

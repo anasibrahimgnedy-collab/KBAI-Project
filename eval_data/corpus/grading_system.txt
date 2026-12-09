@@ -1,0 +1,38 @@
+NVU Grading System
+
+This policy defines how academic performance is graded at Nile Valley University (NVU).
+
+1. Grade Scale
+Each course grade carries grade points on a 4.0 scale:
+- A (93-100): 4.0
+- A- (90-92): 3.7
+- B+ (87-89): 3.3
+- B (83-86): 3.0
+- B- (80-82): 2.7
+- C+ (77-79): 2.3
+- C (73-76): 2.0
+- C- (70-72): 1.7
+- D+ (67-69): 1.3
+- D (60-66): 1.0
+- F (below 60): 0.0
+The lowest passing grade in an undergraduate course is D.
+
+2. Course Assessment
+The default final mark is made up of coursework and quizzes (30%), a midterm exam (20%) and the final exam (50%).
+
+3. GPA and CGPA
+The semester GPA is the sum of grade points multiplied by credit hours, divided by the credit hours attempted in that semester. The cumulative GPA (CGPA) is calculated the same way over all semesters. The grades W, P, NP and I are not counted in the GPA. The grade DN, given for excessive absence, counts as an F.
+
+4. Academic Standing
+A student with a CGPA of 2.0 or higher is in good standing. A student whose CGPA falls below 2.0 at the end of a semester is placed on academic probation, as explained in the Academic Probation Policy. The Dean's List recognizes students who earn a semester GPA of at least 3.6 with 15 or more credit hours and no grade below C.
+
+5. Special Grades
+- I (Incomplete): given when a student cannot finish a small part of the work for a documented reason. It must be resolved by the end of week 4 of the next semester, otherwise it becomes an F.
+- W: withdrawal approved between weeks 3 and 10.
+- P and NP: used for pass/fail courses such as the internship.
+
+6. Repeating Courses
+A student may repeat any course in which the grade was C- or lower, for up to 8 courses during the degree. Only the most recent grade counts in the CGPA.
+
+7. Grade Publication
+Final grades are published on NVU Connect within 10 working days after the final exam period ends.
