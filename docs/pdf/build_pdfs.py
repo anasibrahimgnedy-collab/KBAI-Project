@@ -10,8 +10,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facts import (ROOT, SYS_LABEL, SYSTEMS, comparison_rows, correct_flags, fmt, load_run, outcome_label, pair_ids, short,
-                   summary_rows, token_totals, tests_in)
+from facts import (ROOT, SYS_LABEL, SYSTEMS, comparison_rows, correct_flags, fmt, load_run, outcome_label, pair_ids, rescored_claim_support,
+                   short, summary_rows, token_totals, tests_in)
 from pdfkit import Doc, esc
 
 OUT = ROOT / 'reports'
@@ -407,11 +407,11 @@ def second_model(d):
                '<b>Where orchestration helped:</b> q13 (two-part question: the planner\'s second search found the graduate-tuition document that a single retrieval missed), q19 (follow-up: the rewriter resolved "that" to the housing deposit; Traditional RAG, which does not see the history, answered about the acceptance deposit), '
                'q20 and q21 (ambiguous: only the agentic system can ask a clarifying question; Traditional RAG has no such step), and q10 (both computed the right amounts, but only the agentic answer states the 3,500 EGP rate that the scorer requires, so this one is mostly scorer strictness).',
                '<b>Both failed agentic runs (q03, q18) are a pipeline bug, not the model.</b> Claude often writes the citation after the full stop ("... 21 days. [1]"). The claim splitter turns that into an uncited claim plus an empty one, '
-               'the Verifier rightly asks for revision, the Generator repeats the format, and the run ends as "failed / revision_limit". Qwen\'s Verifier had passed the same shape of answer. The bug is documented but was <b>not fixed</b>, so the saved run matches the code; the effect of a fix is untested.',
+               'the Verifier rightly asks for revision, the Generator repeats the format, and the run ends as "failed / revision_limit". Qwen\'s Verifier had passed the same shape of answer. The bug was <b>fixed afterwards</b> (regression tests added); the saved run 3 predates the fix and was not repeated, so the effect of the fix on the Claude result is untested.',
                '<b>q25 (football tryout):</b> the Router chose the general-knowledge route and the agentic system answered from general knowledge instead of abstaining; Traditional RAG abstained. Same mechanism as Qwen\'s q26. '
                '<b>q22</b> (ambiguous appeal deadline): both wrong; the agentic "not enough evidence" message lists the different deadlines it found, but it is not a clarifying question.',
                f'<b>Cost.</b> {fmt(s3["agentic_rag"]["mean_llm_calls"], 1)} model calls per question against {fmt(s3["traditional_rag"]["mean_llm_calls"], 1)}, about {lat3:.1f}x the latency and {tok3:.1f}x the tokens of Traditional RAG. '
-               f'Claim support is now equal ({fmt(s3["traditional_rag"]["claim_support"])} vs {fmt(s3["agentic_rag"]["claim_support"])}); retrieval recall is unchanged ({fmt(s3["traditional_rag"]["retrieval_recall"])} vs {fmt(s3["agentic_rag"]["retrieval_recall"])}); citation validity stays 1.00.',
+               f'Claim support is equal ({fmt(s3["traditional_rag"]["claim_support"])} vs {fmt(s3["agentic_rag"]["claim_support"])}, unchanged by the splitter fix); retrieval recall is unchanged ({fmt(s3["traditional_rag"]["retrieval_recall"])} vs {fmt(s3["agentic_rag"]["retrieval_recall"])}); citation validity stays 1.00.',
                f'<b>Direct LLM</b> {fmt(s3["direct_llm"]["correctness"])}: it hedges and asks for context, which the rule-based scorer credits on ambiguous and unanswerable questions, and two of its correct answers (q02, q17) are generic guesses that happen to contain the key fact.'])
     d.h2('Do the earlier failure causes persist?')
     d.table(['Cause seen with Qwen', 'With Claude Haiku 5.5'], [
@@ -428,7 +428,7 @@ def second_model(d):
         f'(multi-document {fmt(s3["agentic_rag"]["by_category"]["multi_document"])} vs {fmt(s3["traditional_rag"]["by_category"]["multi_document"])}, follow-up {fmt(s3["agentic_rag"]["by_category"]["follow_up"])} vs {fmt(s3["traditional_rag"]["by_category"]["follow_up"])}, '
         f'ambiguous {fmt(s3["agentic_rag"]["by_category"]["ambiguous"])} vs {fmt(s3["traditional_rag"]["by_category"]["ambiguous"])}); it was behind on answerable and unanswerable questions because of the two defects above. '
         f'It costs about {lat3:.0f}x the latency and {tok3:.0f}x the tokens. The reversal from Qwen supports the view that the small model was the bottleneck, but one run with default sampling cannot separate "stronger model" from run-to-run variation, '
-        'and half of the agentic misses come from a fixable bug. Repeated runs, a larger independent question set and the splitter fix are the next steps.')
+        'and half of the agentic misses came from a bug that has since been fixed (run 3 predates the fix). Repeated runs, a rerun with the fix and a larger independent question set are the next steps.')
 
 
 def report():
@@ -450,7 +450,7 @@ def report():
                f'source document (recall {fmt(s2["agentic_rag"]["retrieval_recall"])} vs {fmt(s2["traditional_rag"]["retrieval_recall"])}).',
                f'<b>With Claude Haiku 5.5 the order reversed</b> (section 7): Agentic RAG {fmt(RUN3["summary"]["agentic_rag"]["correctness"])}, Traditional RAG {fmt(RUN3["summary"]["traditional_rag"]["correctness"])}, Direct LLM {fmt(RUN3["summary"]["direct_llm"]["correctness"])}, '
                f'at about {RUN3["summary"]["agentic_rag"]["mean_latency_s"] / RUN3["summary"]["traditional_rag"]["mean_latency_s"]:.0f}x the latency. One run per question with default sampling, so a direction rather than a proven difference; '
-               'both failed agentic runs come from a documented claim-splitting bug that was not fixed.'])
+               'both failed agentic runs came from a claim-splitting bug that was fixed afterwards (run 3 predates the fix and was not repeated).'])
 
     d.h1('1. Goals and constraints')
     d.p('Build an Agentic RAG system with: a knowledge base (Task 1); retrieval and evidence processing (Task 2); agents and orchestration (Task 3); generation, '
@@ -507,8 +507,12 @@ def report():
     d.table(['ID', 'Category', 'Direct', 'Traditional', 'Agentic', 'Agentic outcome'], rows, widths=[0.07, 0.19, 0.10, 0.13, 0.11, 0.40])
 
     d.h1('6. Analysis of the Qwen runs')
+    cs_t, cs_a = rescored_claim_support(RUN2, 'traditional_rag'), rescored_claim_support(RUN2, 'agentic_rag')
+    d.callout(f'<b>Correction to the claim-support figures.</b> The saved claim-support numbers ({fmt(s2["traditional_rag"]["claim_support"])} Traditional, {fmt(s2["agentic_rag"]["claim_support"])} Agentic) were computed with a claim splitter that mishandled a citation written after the full stop, '
+              f'so for some answers the metric scored an empty sentence. Recomputed offline from the saved answers with the fixed splitter: Traditional {fmt(cs_t[1])}, Agentic {fmt(cs_a[1])}. '
+              'The earlier statement that Agentic RAG had higher claim support is therefore <b>not supported</b>; correctness, citation validity and retrieval recall are unaffected (<font face="Courier">python docs/rescore_claim_support.py</font>). The corrected metric still cannot tell a wrong tuition rate from a correct calculation: it marks every derived figure as unsupported.', 'warn')
     d.h2('What worked')
-    d.bullets([f'<b>Retrieval and grounding.</b> Agentic recall {fmt(s2["agentic_rag"]["retrieval_recall"])}; citation validity 1.00 for both RAG systems; claim support {fmt(s2["agentic_rag"]["claim_support"])} (lexical proxy).',
+    d.bullets([f'<b>Retrieval and grounding.</b> Agentic recall {fmt(s2["agentic_rag"]["retrieval_recall"])}; citation validity 1.00 for both RAG systems; claim support {fmt(cs_a[1])} for Agentic and {fmt(cs_t[1])} for Traditional after the correction above (lexical proxy).',
                '<b>Single-document questions.</b> Both RAG systems answered all 9 correctly; the Direct LLM answered none (it invents plausible numbers, and even expanded "NVU" as a real university).',
                '<b>Planning helped on exactly one question</b> (q13, a multi-document question that Traditional RAG got wrong). It was the only question where Agentic RAG was right and Traditional RAG was not; it lost four the other way (q12, q14, q17, q26), and failed technically on q18, q22 and q25 (Traditional RAG was also wrong on all three, so these did not cost the agentic system a lead).',
                '<b>Failures are visible.</b> Technical failures were reported as "failed" with the cause, never disguised as answers.'])

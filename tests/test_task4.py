@@ -62,6 +62,22 @@ def test_split_claims_maps_markers_to_chunk_ids():
     assert len(split_claims('The CGPA is 3.0 now. Next sentence.', [])) == 2      # decimals do not split
 
 
+def test_split_claims_keeps_a_marker_after_the_full_stop_with_its_sentence():
+    # Claude writes "... 21 days. [1]"; the marker must not become an empty, separate claim
+    claims = split_claims('Undergraduates may borrow 10 books for 21 days. [1]', ['a'])
+    assert claims == [{'text': 'Undergraduates may borrow 10 books for 21 days.', 'chunk_ids': ['a'], 'markers': [1]}]
+    claims = split_claims('It is 12 credits. [1] It ends at 2.0. [2][1] A third one [2].', ['a', 'b'])
+    assert [c['chunk_ids'] for c in claims] == [['a'], ['b', 'a'], ['b']]
+    assert [c['text'] for c in claims] == ['It is 12 credits.', 'It ends at 2.0.', 'A third one.']
+    assert all(c['text'] for c in claims)                                   # no empty claim
+    # a marker on both sides of the stop is merged once, unknown markers stay visible
+    both = split_claims('Rule applies [1]. [2]', ['a', 'b'])
+    assert len(both) == 1 and both[0]['markers'] == [1, 2] and both[0]['chunk_ids'] == ['a', 'b']
+    assert split_claims('Odd. [7]', ['a'])[0]['markers'] == [7] and split_claims('Odd. [7]', ['a'])[0]['chunk_ids'] == []
+    # a leading marker-only fragment has no previous sentence: kept, not dropped
+    assert split_claims('[1]', ['a']) == [{'text': '', 'chunk_ids': ['a'], 'markers': [1]}]
+
+
 def test_source_label():
     assert source_label(EVIDENCE[0]) == 'rules.pdf, p.2'
     assert source_label(EVIDENCE[1]) == 'grading.txt'
@@ -85,6 +101,21 @@ def test_generator_cites_only_accepted_chunks_and_maps_claims():
     data = payload_of(llm.prompts[0])
     assert [p['id'] for p in data['passages']] == ['S1', 'S2'] and data['passages'][0]['source'] == 'rules.pdf, p.2'
     assert 'doc_a_c0001' not in llm.prompts[0]                       # the model only sees short aliases
+
+
+def test_generator_and_verifier_accept_a_citation_written_after_the_full_stop():
+    # regression: with "... [S1]" after the stop the Verifier saw "claim 1 cites no passages, claim 2 is empty"
+    # and the run failed with revision_limit (Claude Haiku 5.5, evaluation questions q03 and q18)
+    result = Generator(ScriptedLLM('Probation limits registration to 12 credit hours. [S1] It ends at CGPA 2.0. [S2]')).run(knowledge_state())
+    assert result['answer'] == 'Probation limits registration to 12 credit hours. [1] It ends at CGPA 2.0. [2]'
+    assert [c['chunk_ids'] for c in result['claims']] == [['doc_a_c0001'], ['doc_b_c0004']]
+    assert [c['text'] for c in result['claims']] == ['Probation limits registration to 12 credit hours.', 'It ends at CGPA 2.0.']
+    llm = ScriptedLLM({'verdict': 'pass', 'reason': 'ok', 'missing_information': []})
+    verified = Verifier(llm).run({'query': 'What is the limit?', 'route': 'knowledge', 'answer': result['answer'],
+                                  'citations': result['citations'], 'accepted_evidence': EVIDENCE})
+    assert (verified['verdict'], verified['claims_checked']) == ('pass', 2)
+    claims = payload_of(llm.prompts[0])['claims']
+    assert [c['passage_ids'] for c in claims] == [['P1'], ['P2']] and all(c['claim'] for c in claims)
 
 
 def test_generator_insufficient_reply_requests_more_evidence_not_an_answer():

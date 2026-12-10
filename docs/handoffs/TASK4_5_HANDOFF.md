@@ -34,7 +34,7 @@ runs are kept (`run1_baseline.*`, `latest.*`).
 2. **Ambiguity detection**: the Router never asked for clarification on the evaluation's ambiguous questions.
 3. **Follow-up rewriting** must keep qualifiers such as "graduate" (q17); the repair path does not yet check this.
 4. ~~Run the evaluation with a stronger model~~ done: `claude-haiku-5-5` via `anthropic:` (EVALUATION.md section 5, `eval_results/claude-haiku-5-5/`). Agentic 0.85 vs Traditional 0.79 vs Direct 0.32, one run. Repeat it to measure variation.
-4b. **Fix `split_claims`** (`kbai/agents/citations.py`): a marker after the full stop ("... 21 days. [1]") becomes an uncited claim plus an empty one and makes the Verifier fail the run (q03, q18 with Claude). Then rerun to quantify the effect; keep run 3 as the pre-fix record.
+4b. ~~Fix `split_claims`~~ done (marker after the full stop is moved in front of it; regression tests). **Still to do: rerun the Claude evaluation** (`--out eval_results/claude-haiku-5-5-fixed`) to measure the effect; keep run 3 as the pre-fix record. Note the same bug corrupted `claim_support` in runs 1-3 (`python docs/rescore_claim_support.py`).
 5. Add a second, independent question set or human grading; the current benchmark is small and self-authored.
 
 ## Gotchas

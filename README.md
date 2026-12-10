@@ -29,8 +29,8 @@ Both RAG systems cite valid sources (1.00 in both runs). With the 1.7B model the
 Agentic RAG was less correct than Traditional RAG and about 5.6x slower. With Claude Haiku 5.5 the order reversed (agentic
 right where Traditional was wrong on 5 questions, the reverse on 2), at about 4x the latency and 3x the tokens. One run per
 question and no sampling control for Claude (the API rejects `temperature`), so the 0.06 lead is a direction, not a proven
-difference; both agentic failures in run 3 come from a claim-splitting bug that is documented but not fixed
-(`docs/KNOWN_LIMITATIONS.md`). Details and causes: `docs/EVALUATION.md` sections 4 and 5; tables: `python docs/compare_runs.py`.
+difference; both agentic failures in run 3 came from a claim-splitting bug that was fixed afterwards (run 3 predates the fix and was not repeated;
+the same bug had inflated Qwen's agentic claim-support figure, see the correction in `docs/EVALUATION.md` 4.1). Details and causes: `docs/EVALUATION.md` sections 4 and 5; tables: `python docs/compare_runs.py`.
 
 ## Setup
 
@@ -84,7 +84,7 @@ transparency (run 2 followed generic robustness fixes made after reading run 1).
 python -m pytest -q
 ```
 
-307 automated tests pass (`python -m pytest -q`, a few seconds). All tests are offline: they use a hashing embedder, scripted model doubles and, for the GUI, Streamlit's
+309 automated tests pass (`python -m pytest -q`, a few seconds). All tests are offline: they use a hashing embedder, scripted model doubles and, for the GUI, Streamlit's
 headless `AppTest`. They establish that the code behaves as specified; they do not establish answer quality with a real
 model — that is what the evaluation measures.
 
@@ -102,7 +102,7 @@ kbai/                   the application package
   service/              backend facade used by the GUI (AppBackend) and conversation memory
   gui/                  helpers for the Streamlit screens
   evaluation.py         Task 5  three-system evaluation and scoring
-tests/                  307 offline tests (test_kb.py = Task 1 ... test_gui.py = Task 5)
+tests/                  309 offline tests (test_kb.py = Task 1 ... test_gui.py = Task 5)
 eval_data/              20 documents, 26 questions, dataset checker
 eval_results/           saved evaluation runs (latest = run 2, run1_baseline = run 1, claude-haiku-5-5/ = run 3)
 examples/               runnable demos and the stand-alone Task 1 screen

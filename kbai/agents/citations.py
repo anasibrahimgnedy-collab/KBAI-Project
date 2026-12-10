@@ -12,6 +12,7 @@ import re
 _GROUP = re.compile(r'\[\s*S\d+(?:\s*[,;/]\s*S\d+)*\s*\]', re.IGNORECASE)
 _ALIAS = re.compile(r'S(\d+)', re.IGNORECASE)
 _NUMBERED = re.compile(r'\[(\d{1,3})\]')
+_LATE_MARKERS = re.compile(r'([.!?])[ \t]*\n?[ \t]*((?:\[\d{1,3}\][ \t]*)+)')
 _SENTENCE = re.compile(r'(?<=[.!?])\s+(?=[A-Z0-9\[(؀-ۿ])')
 _NUMBER = re.compile(r'\d[\d,]*(?:\.\d+)?')
 
@@ -68,9 +69,12 @@ def split_claims(answer, citations):
 
     Returns [{'text': sentence without markers, 'chunk_ids': [...], 'markers': [n, ...]}].
     A marker number outside `citations` is reported in 'markers' but maps to no chunk.
+    A marker written after the full stop ("... 21 days. [1]") is moved in front of it first, so it stays with
+    its own sentence instead of becoming an uncited claim plus an empty one.
     """
     claims = []
-    for sentence in _SENTENCE.split(answer.strip()):
+    answer = _LATE_MARKERS.sub(lambda m: ''.join(re.findall(r'\[\d{1,3}\]', m.group(2))) + m.group(1) + ' ', answer.strip()).strip()
+    for sentence in _SENTENCE.split(answer):
         if not sentence.strip():
             continue
         numbers = [int(n) for n in _NUMBERED.findall(sentence)]

@@ -5,7 +5,7 @@ transformers 5.27.0, sentence-transformers 6.3.0, streamlit 1.68.0, pytest 9.1.1
 
 ```
 python -m pytest -q          # pytest.ini also collects tests/test_kb.py
-307 passed in 5.1 s
+309 passed in 3.6 s
 ```
 
 | Task | Files | Tests | Result |
@@ -13,9 +13,9 @@ python -m pytest -q          # pytest.ini also collects tests/test_kb.py
 | 1 Knowledge base | `tests/test_kb.py` | 7 | passed |
 | 2 Retrieval and evidence | `tests/test_retriever.py`, `tests/test_evidence.py` | 14 + 30 = 44 | passed |
 | 3 Agents and orchestration | `tests/test_tool_registry.py`, `tests/test_agents.py`, `tests/test_supervisor.py` | 16 + 76 + 72 = 164 | passed |
-| 4 Generation, verification, memory | `tests/test_task4.py` | 51 | passed |
+| 4 Generation, verification, memory | `tests/test_task4.py` | 53 | passed |
 | 5 Backend, GUI, evaluation | `tests/test_backend_eval.py`, `tests/test_gui.py` | 30 + 11 = 41 | passed |
-| **Total** | | **307** | **all passed** |
+| **Total** | | **309** | **all passed** |
 
 ## What the tests establish
 

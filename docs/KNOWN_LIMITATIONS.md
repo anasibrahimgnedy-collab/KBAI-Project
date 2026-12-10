@@ -7,13 +7,15 @@ with Claude Haiku 5.5 (EVALUATION.md section 5.5); items marked *(Claude)* were 
 
 ## Found with Claude Haiku 5.5 (run 3)
 
-* **Claim splitting breaks when the model puts the citation after the full stop** *(Claude, pipeline bug, not fixed)*.
+* **Claim splitting breaks when the model puts the citation after the full stop** *(Claude, pipeline bug, FIXED in the code afterwards; the saved runs predate the fix)*.
   `split_claims` (`kbai/agents/citations.py`) turns "... 21 days. [1]" into a sentence without a citation plus an empty
   sentence holding only `[1]`. The Verifier then (correctly, given its input) reports "claim 1 cites no passages", the
   Generator repeats the format, and the run ends as `failed / revision_limit`. This caused both failed agentic runs of
-  run 3 (q03, q18) and cost Agentic RAG about two questions. It stayed hidden with Qwen because the Qwen Verifier passed such answers. The fix (treat a
-  marker-only fragment as belonging to the previous sentence) is small, but it was **not applied** so that the saved run
-  matches the repository; its effect is untested.
+  run 3 (q03, q18) and cost Agentic RAG about two questions. It stayed hidden with Qwen because the Qwen Verifier passed such answers. `split_claims` now moves a
+  marker written after the full stop in front of it (two regression tests). **Run 3 was not repeated after the fix**, so its effect on the
+  Claude result is untested. The same splitting error also corrupted the `claim_support` metric of the saved runs (the metric scored an empty
+  sentence): recomputed offline with `python docs/rescore_claim_support.py`, Qwen's Agentic RAG falls from 0.96 to 0.86 and
+  Traditional RAG rises from 0.87 to 0.89, so the earlier "higher claim support" for Agentic RAG was an artifact; the Claude figures do not change.
 * **The Router can send an institution question to the general-knowledge route** *(Qwen q26, Claude q25)*: "How can I
   try out for the university football team?" was answered from general knowledge, labelled as such, instead of abstaining.
 * **Ambiguity** *(Qwen, partly Claude)*: with Claude, Agentic RAG asked for clarification on 2 of 3 ambiguous questions;

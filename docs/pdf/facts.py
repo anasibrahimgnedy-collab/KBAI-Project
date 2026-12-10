@@ -91,3 +91,30 @@ def comparison_rows(a, b):
     for ra, rb in zip(summary_rows(a), summary_rows(b)):
         rows.append([ra[0]] + ra[1:] + rb[1:])
     return rows
+
+
+def rescored_claim_support(run, system):
+    """Mean claim_support recomputed from the saved answers with the CURRENT split_claims (offline, no model).
+
+    The saved runs predate the fix for citations written after the full stop; for those answers the saved metric
+    scored an empty sentence. Returns (saved_mean, recomputed_mean, ids_that_change).
+    """
+    sys.path.insert(0, str(ROOT))
+    from kbai.agents.citations import split_claims
+    from kbai.evaluation import claim_supported
+    saved, new, changed = [], [], []
+    for r in run['records']:
+        if r['system'] != system or not r['run'].get('citations') or not r['run'].get('answer'):
+            continue
+        by = {c['chunk_id']: c for c in r['run']['sources']}
+        claims = [c for c in split_claims(r['run']['answer'], r['run']['citations']) if c['chunk_ids']]
+        value = (sum(claim_supported(c['text'], [by[i]['text'] for i in c['chunk_ids'] if i in by]) for c in claims) / len(claims)) if claims else None
+        old = r['metrics']['claim_support']
+        if old is not None:
+            saved.append(old)
+        if value is not None:
+            new.append(value)
+        if old is not None and value is not None and abs(old - value) > 1e-9:
+            changed.append(r['id'])
+    mean = lambda xs: sum(xs) / len(xs) if xs else None
+    return mean(saved), mean(new), changed
