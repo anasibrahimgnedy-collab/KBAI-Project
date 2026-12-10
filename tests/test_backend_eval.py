@@ -1,6 +1,7 @@
 """Tests for AppBackend (GUI contract) and the evaluation module. Offline: hash embedder + scripted LLM."""
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -8,7 +9,7 @@ from kbai.service.backend import AppBackend
 from kbai.evaluation import (SYSTEMS, claim_supported, evaluate, fact_present, failed_cases, index_corpus,
                         is_abstention, is_clarification, key_fact_recall, load_questions, score, summarize,
                         to_markdown)
-from kbai.llm.llm_backend import LLMClient, strip_reasoning
+from kbai.llm.llm_backend import AnthropicChatLLM, HFChatLLM, LLMClient, create_llm, strip_reasoning
 from kbai.retrieval.reranker import Reranker
 
 DATA = Path(__file__).resolve().parent.parent / 'eval_data'
@@ -166,6 +167,44 @@ def test_llm_client_counts_calls_and_usage():
         LLMClient('x')
     assert strip_reasoning('<think>secret</think>Answer.') == 'Answer.'
     assert strip_reasoning('hidden</think> visible') == 'visible'
+
+
+def _fake_anthropic(text_blocks, usage=(11, 7)):
+    """Stand-in for anthropic.Anthropic(): records the arguments of messages.create."""
+    calls = []
+
+    def create(**kwargs):
+        calls.append(kwargs)
+        blocks = [SimpleNamespace(type='text', text=t) for t in text_blocks]
+        blocks.insert(0, SimpleNamespace(type='thinking', thinking='not text'))
+        return SimpleNamespace(content=blocks, usage=SimpleNamespace(input_tokens=usage[0], output_tokens=usage[1]))
+    return SimpleNamespace(messages=SimpleNamespace(create=create)), calls
+
+
+def test_anthropic_backend_joins_text_strips_reasoning_and_counts_usage():
+    client, calls = _fake_anthropic(['<think>hidden</think>Part one. ', 'Part two.'])
+    llm = AnthropicChatLLM('claude-x', max_tokens=123, client=client)
+    wrapped = LLMClient(llm, name='anthropic:claude-x')
+    assert wrapped('What is 2+2?') == 'Part one. Part two.'
+    assert calls == [{'model': 'claude-x', 'max_tokens': 123, 'messages': [{'role': 'user', 'content': 'What is 2+2?'}]}]
+    assert 'temperature' not in calls[0]      # the API rejects `temperature` for the Claude 5 models
+    wrapped('again')
+    assert wrapped.usage()['llm_calls'] == 2 and wrapped.usage()['prompt_tokens'] == 22
+    assert wrapped.usage()['completion_tokens'] == 14
+    assert AnthropicChatLLM('m').max_tokens == 1024
+
+
+def test_create_llm_selects_backend_and_rejects_unknown_specs(monkeypatch):
+    llm = create_llm('anthropic:claude-x')
+    assert isinstance(llm, LLMClient) and isinstance(llm.fn, AnthropicChatLLM) and llm.name == 'anthropic:claude-x'
+    assert llm.fn.model_name == 'claude-x'              # no network access and no key needed to build it
+    hf = create_llm('hf:some/model')
+    assert isinstance(hf.fn, HFChatLLM) and hf.fn.model_name == 'some/model'
+    monkeypatch.setenv('KB_LLM', 'anthropic:claude-y')
+    assert create_llm().fn.model_name == 'claude-y'
+    for bad in ('anthropic:', 'openai:gpt', 'nonsense', 'hf:'):
+        with pytest.raises(ValueError, match="'hf:<model id>' or 'anthropic:<model id>'"):
+            create_llm(bad)
 
 
 # ---------------------------------------------------------------- evaluation: text checks and scoring

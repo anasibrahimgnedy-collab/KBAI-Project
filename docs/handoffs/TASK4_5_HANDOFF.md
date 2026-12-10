@@ -33,8 +33,10 @@ runs are kept (`run1_baseline.*`, `latest.*`).
    from the covered part and say what is missing, instead of stopping with "insufficient evidence".
 2. **Ambiguity detection**: the Router never asked for clarification on the evaluation's ambiguous questions.
 3. **Follow-up rewriting** must keep qualifiers such as "graduate" (q17); the repair path does not yet check this.
-4. **Run the evaluation with a stronger model** (`KB_LLM=hf:<model id>`); the architecture was not tested with one.
-5. Add a second, independent question set or human grading; the current benchmark is small and self-authored.
+4. ~~Run the evaluation with a stronger model~~ done: `claude-haiku-5-5` via `anthropic:` (EVALUATION.md section 5, `eval_results/claude-haiku-5-5/`). Agentic 0.85 vs Traditional 0.79 vs Direct 0.32, one run. Repeat it to measure variation.
+4b. ~~Fix `split_claims`~~ done (marker after the full stop is moved in front of it; regression tests). The Claude evaluation was rerun with the fix (`eval_results/claude-haiku-5-5-fixed/`, EVALUATION.md section 6): q03 and q18 are correct, 0 failed runs, Agentic 0.89 vs Traditional 0.79; run 3 stays as the pre-fix record. Note the same bug corrupted `claim_support` in runs 1-3 (`python docs/rescore_claim_support.py`).
+5. The Qwen run 2 was not repeated after the `split_claims` fix (only its `claim_support` was recomputed offline).
+6. Add a second, independent question set or human grading; the current benchmark is small and self-authored.
 
 ## Gotchas
 

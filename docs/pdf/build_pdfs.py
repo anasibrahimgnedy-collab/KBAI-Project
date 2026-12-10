@@ -10,13 +10,16 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facts import ROOT, SYS_LABEL, SYSTEMS, correct_flags, fmt, load_run, short, summary_rows, tests_in
+from facts import (ROOT, SYS_LABEL, SYSTEMS, comparison_rows, correct_flags, fmt, load_run, outcome_label, pair_ids, rescored_claim_support,
+                   short, summary_rows, token_totals, tests_in)
 from pdfkit import Doc, esc
 
 OUT = ROOT / 'reports'
 DIAGRAMS, SHOTS = ROOT / 'docs' / 'diagrams', ROOT / 'docs' / 'screenshots'
 FOOT = 'Agentic RAG project - '
 RUN1, RUN2 = load_run('run1_baseline.json'), load_run('latest.json')
+RUN3 = load_run('claude-haiku-5-5/latest.json')       # second model: Claude Haiku 5.5 through the API
+RUN4 = load_run('claude-haiku-5-5-fixed/latest.json') # the same after the split_claims fix
 SCREENS = [('01-knowledge-base.png', 'Knowledge Base'), ('02-chat.png', 'Chat'), ('03-sources.png', 'Sources'),
            ('04-agent-activity.png', 'Agent Activity'), ('05-retrieval-settings.png', 'Retrieval Settings'), ('06-evaluation.png', 'Evaluation')]
 
@@ -264,7 +267,9 @@ def task4():
     d.h1('6. Model backend')
     d.p('<font face="Courier">kbai/llm/llm_backend.py</font> wraps a local Hugging Face chat model (default Qwen3-1.7B, greedy decoding, reasoning mode off, '
         'any hidden reasoning stripped) in an <b>LLMClient</b> that counts calls, prompt tokens, completion tokens and seconds. One client is shared by every '
-        'agent and by all three evaluated systems, so comparisons are fair and costs are measurable.')
+        'agent and by all three evaluated systems, so comparisons are fair and costs are measurable. A second backend, <font face="Courier">anthropic:&lt;model&gt;</font>, '
+        'sends the same prompts to Claude through the Messages API (needs an API key; no <font face="Courier">temperature</font> is sent because the API rejects it for the model used), '
+        'so the whole system, and the evaluation, can be run with a stronger model without changing any agent.')
     d.h1('7. What real-model testing changed')
     d.bullets(['<b>Verifier JSON.</b> The model wrote <font face="Courier">"missing_information":[]"}</font> (a stray quote). Identical retries fail identically under greedy decoding, so every JSON agent now gets one repair attempt that shows the model its error.',
                '<b>Generator style.</b> A first prompt produced rambling, repeated, over-cited answers; the stricter rules above fixed the style. The small model still makes arithmetic and number-selection errors (it used the graduate tuition rate in one question), which the Verifier did not catch.',
@@ -312,12 +317,20 @@ def task5():
     ], widths=[0.2, 0.8])
     d.p('<b>Metrics</b> (rule-based; no model is used as judge): correctness (reference key facts present; abstention for unanswerable; clarifying question for ambiguous), '
         'citation validity, claim support (a lexical proxy), source precision, retrieval recall, and efficiency (latency, model calls, agent calls, retrieval rounds, tokens).')
-    d.h1('5. Results (final run)')
+    d.h1('5. Results')
+    d.h2('Qwen3-1.7B on a CPU (run 2)')
     d.table(['Metric'] + [SYS_LABEL[s] for s in SYSTEMS], summary_rows(RUN2), widths=[0.40, 0.20, 0.20, 0.20])
     d.callout('<b>Reading the result honestly.</b> On this benchmark, with a 1.7B model on a CPU, <b>Agentic RAG was not better than Traditional RAG</b> '
               f'(correctness {fmt(RUN2["summary"]["agentic_rag"]["correctness"])} vs {fmt(RUN2["summary"]["traditional_rag"]["correctness"])}) and was about 5x slower. Both clearly beat '
               'the Direct LLM. Agentic RAG matched Traditional on single-document questions and retrieved every expected document, but lost points on multi-document and follow-up '
               'questions and on technical failures. The full analysis is in the project report.')
+    d.h2('Claude Haiku 5.5 through the API (run 3, same questions and prompts)')
+    d.table(['Metric'] + [SYS_LABEL[s] for s in SYSTEMS], summary_rows(RUN3), widths=[0.40, 0.20, 0.20, 0.20])
+    s3 = RUN3['summary']
+    d.callout(f'<b>With the stronger model the order reversed:</b> Agentic RAG {fmt(s3["agentic_rag"]["correctness"])}, Traditional RAG {fmt(s3["traditional_rag"]["correctness"])}, '
+              f'Direct LLM {fmt(s3["direct_llm"]["correctness"])}, at {s3["agentic_rag"]["mean_latency_s"] / s3["traditional_rag"]["mean_latency_s"]:.1f}x the latency of Traditional RAG. '
+              'One run per question with default sampling (the API rejects temperature), prompts unchanged from the 1.7B model, so this is a direction, not a significance claim. '
+              'Section 7 of the project report compares the two runs.', 'warn')
     d.h1('6. Verified how')
     d.p(f'<b>{T[5]} automated tests</b> (<font face="Courier">tests/test_backend_eval.py</font>, <font face="Courier">tests/test_gui.py</font>): upload outcomes, settings validation and persistence, '
         'chunk-rebuild on settings change, session isolation, empty and stale indexes, the scoring functions for each expected behaviour, the three systems running on the same questions, '
@@ -326,7 +339,10 @@ def task5():
     d.h1('7. Run it')
     d.code('''streamlit run app.py
 python run_evaluation.py                   # full benchmark, writes eval_results/latest.json and latest.md
-python run_evaluation.py --per-category 1  # quick check''')
+python run_evaluation.py --per-category 1  # quick check
+python run_evaluation.py --llm anthropic:claude-haiku-5-5 \\
+    --out eval_results/claude-haiku-5-5   # Claude: needs ANTHROPIC_API_KEY
+python docs/compare_runs.py                # Qwen vs Claude tables''')
     d.h1('8. Limits')
     d.bullets(['Chat turns run synchronously: the page is busy while the model works (live steps are shown).',
                'The benchmark is small and written by the project team; one run per question; no confidence intervals.',
@@ -351,6 +367,84 @@ def example(doc, run, qid, note):
     doc.end_group()
 
 
+def second_model(d):
+    """Section 6 of the report: the same evaluation with Claude Haiku 5.5 (every number from the JSON files)."""
+    s2, s3 = RUN2['summary'], RUN3['summary']
+    ids2, ids3 = pair_ids(RUN2), pair_ids(RUN3)
+    # the narrative below names these questions; fail loudly if a result file changes and the text would be stale
+    assert ids3['agentic_only'] == ['q10', 'q13', 'q19', 'q20', 'q21'] and ids3['traditional_only'] == ['q03', 'q25'] and ids3['neither'] == ['q18', 'q22']
+    assert outcome_label(RUN3['by_id']['q03']['agentic_rag']) == outcome_label(RUN3['by_id']['q18']['agentic_rag']) == 'failed / revision_limit'
+    ncor = lambda run, s: sum(correct_flags(run, q)[s] for q in run['by_id'])
+    tok = lambda run, s: sum(token_totals(run, s)[:2])
+    lat3 = s3['agentic_rag']['mean_latency_s'] / s3['traditional_rag']['mean_latency_s']
+    tok3 = tok(RUN3, 'agentic_rag') / tok(RUN3, 'traditional_rag')
+    d.h1('7. Second model: Claude Haiku 5.5')
+    d.p('The first evaluation ended with an open question: is the weak showing of Agentic RAG caused by the 1.7B model? To test it, the same evaluation was run again with Claude Haiku 5.5 '
+        f'through the Anthropic API (run 3, {RUN3["meta"]["created"][:10]}, {RUN3["meta"]["wall_time_s"] / 60:.1f} minutes of wall time against {RUN2["meta"]["wall_time_s"] / 60:.0f} minutes for the local model). '
+        'Only the language model behind the shared client changed: same 20 documents, 26 questions, embedder, reranker, retrieval settings, agent prompts, code and scoring. '
+        'Only the invented corpus text and the questions were sent to the API.')
+    d.callout('<b>Differences to keep in mind.</b> (1) The output limit is 1024 tokens for Claude against 400 for Qwen. (2) The API <b>rejects the temperature parameter</b> for this model, so Claude ran with default '
+              'sampling, not greedy decoding; a rerun may differ (run 4 below is such a rerun, after a bug fix). (3) The prompts were tuned for the 1.7B model and were not changed. (4) Latency compares a network API with a local CPU, '
+              'so only the call and token counts are comparable. (5) One run per question and system (run 3; run 4 is a repeat after a fix); the runs were made after the failure analysis of the first two runs was known, so it is not blind. No significance claim is made.', 'warn')
+    d.h2('Results: Qwen3-1.7B (A) and Claude Haiku 5.5 (B)')
+    short = lambda x: SYS_LABEL[x].replace(' RAG', '').replace(' LLM', '')
+    d.table(['Metric'] + [short(x) + ' A' for x in SYSTEMS] + [short(x) + ' B' for x in SYSTEMS], comparison_rows(RUN2, RUN3),
+            widths=[0.31, 0.115, 0.115, 0.115, 0.115, 0.115, 0.115])
+    d.p(f'Questions answered fully correctly (of 26), Qwen to Claude: Direct LLM {ncor(RUN2, "direct_llm")} to {ncor(RUN3, "direct_llm")}, Traditional RAG {ncor(RUN2, "traditional_rag")} to {ncor(RUN3, "traditional_rag")}, '
+        f'Agentic RAG {ncor(RUN2, "agentic_rag")} to {ncor(RUN3, "agentic_rag")}. Totals over the run for Agentic RAG: {token_totals(RUN3, "agentic_rag")[2]} model calls and {tok(RUN3, "agentic_rag"):,} prompt plus completion tokens, '
+        f'against {token_totals(RUN3, "traditional_rag")[2]} calls and {tok(RUN3, "traditional_rag"):,} tokens for Traditional RAG.', 'small')
+    d.h2('Question by question')
+    rows = []
+    for q in RUN2['by_id']:
+        fa, fb = correct_flags(RUN2, q), correct_flags(RUN3, q)
+        y = lambda f: ' / '.join('Y' if f[x] else 'n' for x in SYSTEMS)
+        rows.append([q, RUN2['by_id'][q]['agentic_rag']['category'], y(fa), y(fb), outcome_label(RUN3['by_id'][q]['agentic_rag'])])
+    d.table(['ID', 'Category', 'Qwen: Direct / Trad / Agentic', 'Claude: Direct / Trad / Agentic', 'Claude agentic outcome'], rows, widths=[0.07, 0.17, 0.25, 0.25, 0.26])
+    d.h2('What changed with the stronger model')
+    d.bullets([f'<b>The order of the RAG systems reversed.</b> Agentic RAG {fmt(s3["agentic_rag"]["correctness"])} vs Traditional RAG {fmt(s3["traditional_rag"]["correctness"])} '
+               f'(Qwen: {fmt(s2["agentic_rag"]["correctness"])} vs {fmt(s2["traditional_rag"]["correctness"])}). Agentic was right where Traditional was wrong on {len(ids3["agentic_only"])} questions '
+               f'({", ".join(ids3["agentic_only"])}) and wrong where it was right on {len(ids3["traditional_only"])} ({", ".join(ids3["traditional_only"])}); with Qwen the counts were {len(ids2["agentic_only"])} and {len(ids2["traditional_only"])}. '
+               f'The lead is {fmt(s3["agentic_rag"]["correctness"] - s3["traditional_rag"]["correctness"])} in mean score, {ncor(RUN3, "agentic_rag") - ncor(RUN3, "traditional_rag")} questions: a direction, not a demonstrated difference.',
+               '<b>Where orchestration helped:</b> q13 (two-part question: the planner\'s second search found the graduate-tuition document that a single retrieval missed), q19 (follow-up: the rewriter resolved "that" to the housing deposit; Traditional RAG, which does not see the history, answered about the acceptance deposit), '
+               'q20 and q21 (ambiguous: only the agentic system can ask a clarifying question; Traditional RAG has no such step), and q10 (both computed the right amounts, but only the agentic answer states the 3,500 EGP rate that the scorer requires, so this one is mostly scorer strictness).',
+               '<b>Both failed agentic runs (q03, q18) are a pipeline bug, not the model.</b> Claude often writes the citation after the full stop ("... 21 days. [1]"). The claim splitter turns that into an uncited claim plus an empty one, '
+               'the Verifier rightly asks for revision, the Generator repeats the format, and the run ends as "failed / revision_limit". Qwen\'s Verifier had passed the same shape of answer. The bug was <b>fixed afterwards</b> (regression tests added); run 3 predates the fix, and run 4 (below) repeats the evaluation with it: both questions are then answered correctly.',
+               '<b>q25 (football tryout):</b> the Router chose the general-knowledge route and the agentic system answered from general knowledge instead of abstaining; Traditional RAG abstained. Same mechanism as Qwen\'s q26. '
+               '<b>q22</b> (ambiguous appeal deadline): both wrong; the agentic "not enough evidence" message lists the different deadlines it found, but it is not a clarifying question.',
+               f'<b>Cost.</b> {fmt(s3["agentic_rag"]["mean_llm_calls"], 1)} model calls per question against {fmt(s3["traditional_rag"]["mean_llm_calls"], 1)}, about {lat3:.1f}x the latency and {tok3:.1f}x the tokens of Traditional RAG. '
+               f'Claim support is equal ({fmt(s3["traditional_rag"]["claim_support"])} vs {fmt(s3["agentic_rag"]["claim_support"])}, unchanged by the splitter fix); retrieval recall is unchanged ({fmt(s3["traditional_rag"]["retrieval_recall"])} vs {fmt(s3["agentic_rag"]["retrieval_recall"])}); citation validity stays 1.00.',
+               f'<b>Direct LLM</b> {fmt(s3["direct_llm"]["correctness"])}: it hedges and asks for context, which the rule-based scorer credits on ambiguous and unanswerable questions, and two of its correct answers (q02, q17) are generic guesses that happen to contain the key fact.'])
+    d.h2('Do the earlier failure causes persist?')
+    d.table(['Cause seen with Qwen', 'With Claude Haiku 5.5'], [
+        ['Grader too strict (q12, q14 ended as "insufficient evidence" although all documents were retrieved)', 'Not reproduced: both were answered correctly; the retrieval limit was reached only on q22, q23, q26 (q23 and q26 are unanswerable, so abstaining is right).'],
+        ['Ambiguous questions never clarified', 'Partly persists: clarified on q20 and q21, not on q22. Traditional RAG never clarifies (no such step).'],
+        ['Follow-up rewrite loses a qualifier (q17)', 'Not reproduced: the rewrite kept "graduate" and q17 was correct.'],
+        ['Wrong tuition rate in the scholarship calculation (q10)', 'Not reproduced: the agentic answer used 3,500 EGP and gave 26,250 EGP.'],
+        ['Grader / Verifier JSON failures', 'Not reproduced: no grader_failed or verifier_failed runs.'],
+        ['General-knowledge route answers an institution question', 'Persists (q25; q26 is now correct).'],
+        ['(new) Citation after the full stop breaks claim splitting', 'The only two failed agentic runs (q03, q18); a pipeline bug.'],
+    ], widths=[0.45, 0.55])
+    d.h2('Run 4: the same evaluation after the claim-splitting fix')
+    s4, ids4 = RUN4['summary'], pair_ids(RUN4)
+    changed4 = [q for q in RUN3['by_id'] if correct_flags(RUN3, q)['agentic_rag'] != correct_flags(RUN4, q)['agentic_rag']]
+    assert changed4 == ['q03', 'q18', 'q21'] and ids4['agentic_only'] == ['q10', 'q13', 'q18', 'q19', 'q20'] and ids4['traditional_only'] == ['q25']
+    same4 = lambda x: sum(RUN3['by_id'][q][x]['run']['answer'] == RUN4['by_id'][q][x]['run']['answer'] for q in RUN3['by_id'])
+    d.p('Run 4 repeats run 3 with the fixed claim splitter and nothing else changed (same model, default sampling, prompts, corpus). Columns A = run 3 (before the fix), B = run 4 (after).')
+    d.table(['Metric'] + [short(x) + ' A' for x in SYSTEMS] + [short(x) + ' B' for x in SYSTEMS], comparison_rows(RUN3, RUN4), widths=[0.31, 0.115, 0.115, 0.115, 0.115, 0.115, 0.115])
+    d.bullets([f'<b>The fix works:</b> q03 and q18 are now answered, verified and correct; failed agentic runs {s3["agentic_rag"]["failures"]} to {s4["agentic_rag"]["failures"]}. Agentic RAG {fmt(s4["agentic_rag"]["correctness"])} vs Traditional RAG {fmt(s4["traditional_rag"]["correctness"])} '
+               f'({ncor(RUN4, "agentic_rag")} vs {ncor(RUN4, "traditional_rag")} questions); right where Traditional was wrong on {len(ids4["agentic_only"])} ({", ".join(ids4["agentic_only"])}), the reverse on {len(ids4["traditional_only"])} ({", ".join(ids4["traditional_only"])}).',
+               f'<b>Sampling noise is visible.</b> q21 (ambiguous) flipped from a correct clarification to a retrieval-limit abstention because the Router chose a different route for the identical question; the fix does not touch the Router. '
+               f'Between the two runs the answer text differed on {26 - same4("direct_llm")} of 26 Direct LLM, {26 - same4("traditional_rag")} of 26 Traditional and {26 - same4("agentic_rag")} of 26 Agentic questions, although the correctness flags of Direct and Traditional did not change. '
+               'So the net agentic change (+2 from the fix, -1 from noise) is not a clean measurement; the ambiguous-category result is the least robust one.',
+               'q25 (Router sends the football tryout to the general-knowledge route) and q22 (appeal deadline) fail in both runs.'])
+    d.h2('Does Agentic RAG pay off with a capable model?')
+    d.p(f'On these 26 questions, qualified yes. With Claude Haiku 5.5 the agentic system had the highest correctness, and its gains sit in the categories that need orchestration '
+        f'(multi-document {fmt(s3["agentic_rag"]["by_category"]["multi_document"])} vs {fmt(s3["traditional_rag"]["by_category"]["multi_document"])}, follow-up {fmt(s3["agentic_rag"]["by_category"]["follow_up"])} vs {fmt(s3["traditional_rag"]["by_category"]["follow_up"])}, '
+        f'ambiguous {fmt(s3["agentic_rag"]["by_category"]["ambiguous"])} vs {fmt(s3["traditional_rag"]["by_category"]["ambiguous"])}); it was behind on answerable and unanswerable questions because of the two defects above. '
+        f'It costs about {lat3:.0f}x the latency and {tok3:.0f}x the tokens. The reversal from Qwen supports the view that the small model was the bottleneck, but one run with default sampling cannot separate "stronger model" from run-to-run variation, '
+        'and half of the run-3 agentic misses came from a bug that run 4 shows to be fixed. Run 4 confirms the direction (agentic ahead of Traditional in both Claude runs) but also shows sampling noise on one question. Further repeats and a larger independent question set are the next steps.')
+
+
 def report():
     d = Doc(OUT / 'Project_Report.pdf', 'Agentic RAG Project Report', FOOT + 'Project report')
     s2, s1 = RUN2['summary'], RUN1['summary']
@@ -361,14 +455,16 @@ def report():
     d.p('This project builds a document question-answering system from scratch, without an agent framework: a local knowledge base, hybrid retrieval with '
         'reranking and evidence grading, seven cooperating agents under a Supervisor, a Generator and Verifier that produce cited answers, conversation memory, a '
         'six-screen Streamlit application, and an evaluation of three systems (Direct LLM, Traditional RAG, Agentic RAG) on the same 26 questions over 20 documents, '
-        'with the same local language model (Qwen3-1.7B on a CPU).')
+        'with the same language model for all three: first a local Qwen3-1.7B on a CPU, then Claude Haiku 5.5 through the API.')
     d.bullets([f'<b>{TOTAL} automated tests pass</b> (offline: model doubles, hash embedder, headless GUI).',
                f'<b>Both RAG systems clearly beat the Direct LLM</b> (correctness {fmt(s2["traditional_rag"]["correctness"])} and {fmt(s2["agentic_rag"]["correctness"])} vs {fmt(s2["direct_llm"]["correctness"])}), '
                'and their citations are valid (1.00).',
-               f'<b>Agentic RAG did not beat Traditional RAG</b> on this benchmark: {fmt(s2["agentic_rag"]["correctness"])} vs {fmt(s2["traditional_rag"]["correctness"])} correctness, '
+               f'<b>With the 1.7B model Agentic RAG did not beat Traditional RAG</b>: {fmt(s2["agentic_rag"]["correctness"])} vs {fmt(s2["traditional_rag"]["correctness"])} correctness, '
                f'{s2["agentic_rag"]["failures"]} technical failures out of 26, and {s2["agentic_rag"]["mean_latency_s"] / s2["traditional_rag"]["mean_latency_s"]:.0f}x the latency. It did retrieve every expected '
                f'source document (recall {fmt(s2["agentic_rag"]["retrieval_recall"])} vs {fmt(s2["traditional_rag"]["retrieval_recall"])}).',
-               'The main cause is the small model (arithmetic slips, weak ambiguity detection, an over-strict evidence grader), not the architecture alone; this was not tested with a larger model.'])
+               f'<b>With Claude Haiku 5.5 the order reversed</b> (section 7): Agentic RAG {fmt(RUN3["summary"]["agentic_rag"]["correctness"])}, Traditional RAG {fmt(RUN3["summary"]["traditional_rag"]["correctness"])}, Direct LLM {fmt(RUN3["summary"]["direct_llm"]["correctness"])}, '
+               f'at about {RUN3["summary"]["agentic_rag"]["mean_latency_s"] / RUN3["summary"]["traditional_rag"]["mean_latency_s"]:.0f}x the latency. One run per question with default sampling, so a direction rather than a proven difference; '
+               f'both failed agentic runs of run 3 came from a claim-splitting bug; after the fix, run 4 scores Agentic {fmt(RUN4["summary"]["agentic_rag"]["correctness"])} with no failed runs, with some sampling noise on one question.'])
 
     d.h1('1. Goals and constraints')
     d.p('Build an Agentic RAG system with: a knowledge base (Task 1); retrieval and evidence processing (Task 2); agents and orchestration (Task 3); generation, '
@@ -400,7 +496,7 @@ def report():
         'the reference key facts or the expected behaviour; citation validity; claim support (lexical proxy); source precision; retrieval recall; and latency, calls and tokens.')
 
     d.page_break()
-    d.h1('5. Results')
+    d.h1('5. Results with the local model (Qwen3-1.7B)')
     d.h2('Final run (run 2)')
     d.table(['Metric'] + [SYS_LABEL[s] for s in SYSTEMS], summary_rows(RUN2), widths=[0.40, 0.20, 0.20, 0.20])
     d.h2('How the two runs differ')
@@ -424,9 +520,13 @@ def report():
                      a['status'] + (f' / {a["code"]}' if a.get('code') and a['status'] != 'answered' else '')])
     d.table(['ID', 'Category', 'Direct', 'Traditional', 'Agentic', 'Agentic outcome'], rows, widths=[0.07, 0.19, 0.10, 0.13, 0.11, 0.40])
 
-    d.h1('6. Analysis')
+    d.h1('6. Analysis of the Qwen runs')
+    cs_t, cs_a = rescored_claim_support(RUN2, 'traditional_rag'), rescored_claim_support(RUN2, 'agentic_rag')
+    d.callout(f'<b>Correction to the claim-support figures.</b> The saved claim-support numbers ({fmt(s2["traditional_rag"]["claim_support"])} Traditional, {fmt(s2["agentic_rag"]["claim_support"])} Agentic) were computed with a claim splitter that mishandled a citation written after the full stop, '
+              f'so for some answers the metric scored an empty sentence. Recomputed offline from the saved answers with the fixed splitter: Traditional {fmt(cs_t[1])}, Agentic {fmt(cs_a[1])}. '
+              'The earlier statement that Agentic RAG had higher claim support is therefore <b>not supported</b>; correctness, citation validity and retrieval recall are unaffected (<font face="Courier">python docs/rescore_claim_support.py</font>). The corrected metric still cannot tell a wrong tuition rate from a correct calculation: it marks every derived figure as unsupported.', 'warn')
     d.h2('What worked')
-    d.bullets([f'<b>Retrieval and grounding.</b> Agentic recall {fmt(s2["agentic_rag"]["retrieval_recall"])}; citation validity 1.00 for both RAG systems; claim support {fmt(s2["agentic_rag"]["claim_support"])} (lexical proxy).',
+    d.bullets([f'<b>Retrieval and grounding.</b> Agentic recall {fmt(s2["agentic_rag"]["retrieval_recall"])}; citation validity 1.00 for both RAG systems; claim support {fmt(cs_a[1])} for Agentic and {fmt(cs_t[1])} for Traditional after the correction above (lexical proxy).',
                '<b>Single-document questions.</b> Both RAG systems answered all 9 correctly; the Direct LLM answered none (it invents plausible numbers, and even expanded "NVU" as a real university).',
                '<b>Planning helped on exactly one question</b> (q13, a multi-document question that Traditional RAG got wrong). It was the only question where Agentic RAG was right and Traditional RAG was not; it lost four the other way (q12, q14, q17, q26), and failed technically on q18, q22 and q25 (Traditional RAG was also wrong on all three, so these did not cost the agentic system a lead).',
                '<b>Failures are visible.</b> Technical failures were reported as "failed" with the cause, never disguised as answers.'])
@@ -443,42 +543,50 @@ def report():
     example(d, RUN2, 'q20', 'Ambiguous question ("What is the deadline?"): neither RAG system asked which deadline was meant. The Direct LLM is scored as having clarified because its answer says it lacks context; that is a lenient reading by the rule-based scorer.')
     d.h2('What this does and does not show')
     d.p('The result says that, <b>with this small model and this benchmark</b>, extra orchestration cost more than it returned. It does not show that agentic RAG is worse in general: a larger model would likely '
-        'make the Grader, Router and Verifier more reliable, and the architecture would then be tested on what it was designed for. With 26 questions and one run each, one question moves a category by several points and no significance claim is made.')
+        'make the Grader, Router and Verifier more reliable. That was tested next (section 7). With 26 questions and one run each, one question moves a category by several points and no significance claim is made.')
 
     d.page_break()
-    d.h1('7. The application')
+    second_model(d)
+
+    d.page_break()
+    d.h1('8. The application')
     d.p('The six screens below were captured from the running application on the real models (not mocked): the evaluation corpus was uploaded through the real uploader, '
         'a question and a follow-up were asked in one conversation, and the Evaluation screen shows the saved full run.')
     for file, label in SCREENS:
         d.image(str(SHOTS / file), width=12.4 * 28.35, caption=f'{label}')
 
-    d.h1('8. Testing')
+    d.h1('9. Testing')
     d.table(['Task', 'Test files', 'Tests'], [
         ['1', 'tests/test_kb.py', str(T[1])], ['2', 'tests/test_retriever.py, tests/test_evidence.py', str(T[2])],
         ['3', 'tests/test_tool_registry.py, tests/test_agents.py, tests/test_supervisor.py', str(T[3])], ['4', 'tests/test_task4.py', str(T[4])],
         ['5', 'tests/test_backend_eval.py, tests/test_gui.py', str(T[5])], ['Total', '', str(TOTAL)]], widths=[0.12, 0.70, 0.18])
     d.p('All tests are offline and deterministic. They show that the code does what it specifies (including failure paths, and mutation checks that confirm the tests can fail); they do '
         'not show answer quality with a real model, which the evaluation measures. Real-model behaviour was checked separately: a 14-case routing check '
-        '(route 12/14, follow-up detection 14/14, complexity 14/14 after one prompt revision from 7/14), two smoke evaluations and two full evaluations, which found and fixed the JSON-repair and prompt problems described in the task documents.')
+        '(route 12/14, follow-up detection 14/14, complexity 14/14 after one prompt revision from 7/14), two smoke evaluations and two full evaluations with the local model plus one full evaluation with Claude Haiku 5.5 (the API backend itself is tested with a fake client, no key needed), which found and fixed the JSON-repair and prompt problems described in the task documents.')
 
-    d.h1('9. Limitations')
+    d.h1('10. Limitations')
     d.bullets(['Small local model (Qwen3-1.7B, CPU): arithmetic slips, weak ambiguity detection, a Verifier that shares the Generator\'s blind spots.',
+               'Claude runs: two runs with default sampling (the API rejects temperature; one ambiguous question flipped between them), prompts tuned for the small model, a different output limit (1024 vs 400 tokens), latency not comparable; a claim-splitting bug (citation after the full stop) caused both failed agentic runs of run 3 and was fixed before run 4; the Qwen run was not repeated after the fix; the Direct LLM gets credit for generic guesses.',
                'Self-authored, small benchmark (20 short invented documents, 26 questions, one run each); rule-based scoring that is lenient toward long answers; a lexical faithfulness proxy.',
                'Fixes made after reading run 1; the routing prompt was developed on a separate 14-case check one of whose cases coincides with evaluation question q20 (not used as a prompt example).',
                'Agentic latency of about 2 minutes per question on a CPU; retry loops can take 3-5 minutes.',
                'Text-only PDFs (no OCR), English-oriented models, brute-force local vector search, single-user, no authentication.'])
-    d.h1('10. Reproducing the work')
+    d.h1('11. Reproducing the work')
     d.code('''python -m pip install -r requirements.txt
 python -m pytest -q                      # offline tests
 streamlit run app.py                     # the application
 python run_evaluation.py                 # full evaluation (about 70 minutes on a CPU)
+python run_evaluation.py --llm anthropic:claude-haiku-5-5 \\
+    --out eval_results/claude-haiku-5-5   # Claude: needs ANTHROPIC_API_KEY
+python docs/compare_runs.py              # Qwen vs Claude tables
 python docs/diagrams/make_diagrams.py    # diagrams
 python docs/pdf/build_pdfs.py            # these PDFs''')
-    d.h1('11. Conclusion')
+    d.h1('12. Conclusion')
     d.p('The system meets its functional goals: a working, local, cited, verifiable question-answering application with a transparent agent workflow and a reproducible evaluation. '
-        'Its honest headline result is that grounding in documents is what matters most (RAG roughly triples the Direct LLM\'s correctness), while the additional agentic machinery '
-        'did not pay for itself with a 1.7B model. The evidence, the failure cases and the fixes are all included so that the claim can be checked and the next step - '
-        'repeating the evaluation with a stronger model - is clear.')
+        f'Its honest headline results are that grounding in documents matters most (Traditional RAG raised correctness from {fmt(s2["direct_llm"]["correctness"])} to {fmt(s2["traditional_rag"]["correctness"])} with Qwen and from {fmt(RUN3["summary"]["direct_llm"]["correctness"])} to {fmt(RUN3["summary"]["traditional_rag"]["correctness"])} with Claude), '
+        f'and that the additional agentic machinery did not pay for itself with a 1.7B model ({fmt(s2["agentic_rag"]["correctness"])} vs {fmt(s2["traditional_rag"]["correctness"])}) but came out ahead with Claude Haiku 5.5 ({fmt(RUN3["summary"]["agentic_rag"]["correctness"])} and, after a claim-splitting fix, {fmt(RUN4["summary"]["agentic_rag"]["correctness"])} in a repeat run, vs {fmt(RUN4["summary"]["traditional_rag"]["correctness"])}), at several times the latency and tokens. '
+        'The Claude margin is small (3 to 4 questions of 26), the repeat showed sampling noise on one question, and the benchmark is self-authored, so it is a consistent direction and not a proof. The evidence, the failure cases and the caveats are all included so the claim can be checked; '
+        'the next steps are further repeats and a larger independent question set.')
     return d.build()
 
 

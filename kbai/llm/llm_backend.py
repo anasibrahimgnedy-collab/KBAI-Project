@@ -2,10 +2,12 @@
 
 The whole system uses ONE callable so that Direct LLM, Traditional RAG and Agentic RAG
 can be compared with the same model. Any function can be wrapped in LLMClient; the
-bundled HFChatLLM runs a pretrained Hugging Face chat model locally (inference only).
+bundled HFChatLLM runs a pretrained Hugging Face chat model locally (inference only) and
+AnthropicChatLLM calls Claude through the Messages API (needs ANTHROPIC_API_KEY and `pip install anthropic`).
 
 Select the model with the KB_LLM environment variable or create_llm(spec):
     hf:Qwen/Qwen3-1.7B        local Hugging Face chat model (default: DEFAULT_LLM)
+    anthropic:claude-haiku-5-5   Claude through the Anthropic API (prompts and answers leave the machine)
 """
 from __future__ import annotations
 
@@ -97,11 +99,43 @@ class HFChatLLM:
             return strip_reasoning(tok.decode(new, skip_special_tokens=True))
 
 
+class AnthropicChatLLM:
+    """Claude through the Messages API: one user message in, text out.
+
+    No `temperature` is sent: the Claude 5 models reject it ("Extra inputs are not permitted"), so
+    sampling is the API default and runs are not guaranteed to repeat exactly (unlike HFChatLLM).
+    """
+
+    def __init__(self, model_name, max_tokens=1024, client=None):
+        self.model_name, self.max_tokens = model_name, max_tokens
+        self._client = client
+        self._lock = threading.Lock()
+        self.last_usage = (0, 0)
+
+    def _get_client(self):
+        if self._client is None:
+            import anthropic                  # optional dependency; the key is read from ANTHROPIC_API_KEY
+            self._client = anthropic.Anthropic(max_retries=4, timeout=120.0)
+        return self._client
+
+    def __call__(self, prompt):
+        with self._lock:
+            response = self._get_client().messages.create(
+                model=self.model_name, max_tokens=self.max_tokens,
+                messages=[{'role': 'user', 'content': prompt}])
+            usage = getattr(response, 'usage', None)
+            self.last_usage = (int(getattr(usage, 'input_tokens', 0) or 0),
+                               int(getattr(usage, 'output_tokens', 0) or 0))
+            text = ''.join(getattr(b, 'text', '') for b in response.content if getattr(b, 'type', '') == 'text')
+            return strip_reasoning(text)
+
+
 def create_llm(spec=None):
-    """spec: 'hf:<model id>' (default from KB_LLM or DEFAULT_LLM). Returns an LLMClient."""
+    """spec: 'hf:<model id>' or 'anthropic:<model id>' (default from KB_LLM or DEFAULT_LLM). Returns an LLMClient."""
     spec = spec or os.environ.get('KB_LLM') or DEFAULT_LLM
     kind, _, name = spec.partition(':')
-    if kind != 'hf' or not name:
-        raise ValueError("LLM spec must look like 'hf:<model id>'. To use another backend, wrap a "
-                         'function in LLMClient(fn).')
-    return LLMClient(HFChatLLM(name), name=spec)
+    if kind not in ('hf', 'anthropic') or not name:
+        raise ValueError("LLM spec must look like 'hf:<model id>' or 'anthropic:<model id>'. To use another "
+                         'backend, wrap a function in LLMClient(fn).')
+    backend = HFChatLLM(name) if kind == 'hf' else AnthropicChatLLM(name)
+    return LLMClient(backend, name=spec)
