@@ -14,6 +14,7 @@ Agentic RAG on 20 documents and 26 questions.
 | [docs/REQUIREMENTS_TRACE.md](docs/REQUIREMENTS_TRACE.md) | requirement -> implementation -> evidence for Tasks 4, 5 and A-D |
 | [reports/](reports/) | `Project_Report.pdf` and one explainer PDF per task (rebuild: `python docs/pdf/build_pdfs.py`) |
 | [docs/screenshots/](docs/screenshots/) | the six GUI screens, captured from the running app |
+| [docs/screenshots/cases/](docs/screenshots/cases/README.md) | 53 screenshots of every GUI case (empty, success, error, live progress, edge cases), with an index and the small quirks they revealed |
 | [docs/handoffs/TASK2_HANDOFF.md](docs/handoffs/TASK2_HANDOFF.md), [docs/handoffs/TASK3_HANDOFF.md](docs/handoffs/TASK3_HANDOFF.md), [docs/handoffs/TASK4_5_HANDOFF.md](docs/handoffs/TASK4_5_HANDOFF.md) | per-stage handoffs |
 
 ## Result in one paragraph

@@ -1,0 +1,320 @@
+[
+ {
+  "file": "kb-01-empty.png",
+  "screen": "Knowledge Base",
+  "case": "Empty knowledge base: zero counters, \"upload to get started\" hint",
+  "phase": "main"
+ },
+ {
+  "file": "kb-02-files-selected.png",
+  "screen": "Knowledge Base",
+  "case": "20 files chosen, not yet indexed (the Index button is enabled)",
+  "phase": "main"
+ },
+ {
+  "file": "kb-03-bulk-indexed.png",
+  "screen": "Knowledge Base",
+  "case": "Bulk upload: \"20 of 20 files indexed\" (only failures are listed for large uploads), document table filled",
+  "phase": "main"
+ },
+ {
+  "file": "kb-04-edge-files-selected.png",
+  "screen": "Knowledge Base",
+  "case": "Four edge-case files chosen: a duplicate, an empty file, a PDF without text, a normal PDF",
+  "phase": "main"
+ },
+ {
+  "file": "kb-05-mixed-outcomes.png",
+  "screen": "Knowledge Base",
+  "case": "Per-file outcomes: duplicate refused, empty file refused, PDF without text \"may need OCR\", sample PDF indexed",
+  "phase": "main"
+ },
+ {
+  "file": "kb-06-unsupported-type.png",
+  "screen": "Knowledge Base",
+  "case": "Unsupported file type (.docx) is rejected by the uploader",
+  "phase": "main"
+ },
+ {
+  "file": "kb-07-inspect-chunks.png",
+  "screen": "Knowledge Base",
+  "case": "Chunk inspector of a PDF: chunk ids and page numbers",
+  "phase": "kbops"
+ },
+ {
+  "file": "kb-08-remove-confirm.png",
+  "screen": "Knowledge Base",
+  "case": "Removal needs an explicit confirmation (the failed scan is selected, its error is in the table)",
+  "phase": "kbops"
+ },
+ {
+  "file": "kb-09-removed.png",
+  "screen": "Knowledge Base",
+  "case": "After removal: confirmation message with the number of chunks removed",
+  "phase": "kbops"
+ },
+ {
+  "file": "kb-10-rebuilt.png",
+  "screen": "Knowledge Base",
+  "case": "Rebuild index: success message with chunk and document counts",
+  "phase": "kbops"
+ },
+ {
+  "file": "kb-11-index-out-of-date.png",
+  "screen": "Knowledge Base",
+  "case": "Index built with another embedding model: warning that it must be rebuilt",
+  "phase": "stale"
+ },
+ {
+  "file": "chat-01-no-documents.png",
+  "screen": "Chat",
+  "case": "No documents yet: the screen tells the user to add documents first",
+  "phase": "main"
+ },
+ {
+  "file": "chat-02-empty-conversation.png",
+  "screen": "Chat",
+  "case": "Documents present, empty conversation: the input hint",
+  "phase": "chat"
+ },
+ {
+  "file": "chat-03-live-progress.png",
+  "screen": "Chat",
+  "case": "While the agents work: the live step feed (Router, Planner, Retrieval ...) fills in as each agent finishes",
+  "phase": "live"
+ },
+ {
+  "file": "chat-04-answered.png",
+  "screen": "Chat",
+  "case": "Answered: cited answer with status, route, duration and LLM calls",
+  "phase": "chat"
+ },
+ {
+  "file": "chat-05-follow-up.png",
+  "screen": "Chat",
+  "case": "Follow-up in the same conversation (\"And what if I am on academic probation?\") resolved from the history",
+  "phase": "chat"
+ },
+ {
+  "file": "chat-06-pdf-source.png",
+  "screen": "Chat",
+  "case": "Answer from the uploaded PDF",
+  "phase": "chat"
+ },
+ {
+  "file": "chat-07-clarification.png",
+  "screen": "Chat",
+  "case": "Ambiguous question: the system asks a clarifying question instead of guessing",
+  "phase": "chat"
+ },
+ {
+  "file": "chat-08-insufficient-evidence.png",
+  "screen": "Chat",
+  "case": "Topic not in the documents: \"Not enough evidence\" warning, no invented answer",
+  "phase": "chat"
+ },
+ {
+  "file": "chat-09-general-knowledge.png",
+  "screen": "Chat",
+  "case": "General-knowledge route: labelled as not from the uploaded documents (see KNOWN_LIMITATIONS: the Router may choose it for institution questions)",
+  "phase": "chat"
+ },
+ {
+  "file": "chat-10-conversation-list.png",
+  "screen": "Chat",
+  "case": "Conversation selector open: every conversation with its message count",
+  "phase": "views"
+ },
+ {
+  "file": "chat-11-history-cleared.png",
+  "screen": "Chat",
+  "case": "After \"Clear history\": the conversation is empty again",
+  "phase": "chat"
+ },
+ {
+  "file": "chat-12-failed.png",
+  "screen": "Chat",
+  "case": "The language model cannot be reached (invalid API key): a readable \"Failed\" message, not a crash",
+  "phase": "failed"
+ },
+ {
+  "file": "chat-13-auto-rebuild.png",
+  "screen": "Chat",
+  "case": "Asking with an out-of-date index: it is rebuilt automatically and the user is told",
+  "phase": "stale"
+ },
+ {
+  "file": "sources-01-no-answers.png",
+  "screen": "Sources",
+  "case": "No answers yet",
+  "phase": "main"
+ },
+ {
+  "file": "sources-02-cited-answer.png",
+  "screen": "Sources",
+  "case": "Cited sources (expandable passages), which source supports which statement, verifier verdict",
+  "phase": "views"
+ },
+ {
+  "file": "sources-03-pdf-page.png",
+  "screen": "Sources",
+  "case": "Source from a PDF: page number shown",
+  "phase": "views"
+ },
+ {
+  "file": "sources-04-no-citations.png",
+  "screen": "Sources",
+  "case": "Answer without citations (a clarifying question)",
+  "phase": "views"
+ },
+ {
+  "file": "sources-05-general-knowledge.png",
+  "screen": "Sources",
+  "case": "General-knowledge answer: \"cites no documents (answered from general knowledge)\"",
+  "phase": "views"
+ },
+ {
+  "file": "sources-06-two-answers-picker.png",
+  "screen": "Sources",
+  "case": "Conversation with two answers (a question and its follow-up): the Answer picker lists both, newest first",
+  "phase": "views"
+ },
+ {
+  "file": "sources-07-failed.png",
+  "screen": "Sources",
+  "case": "Failed answer: no sources",
+  "phase": "failed"
+ },
+ {
+  "file": "activity-01-no-answers.png",
+  "screen": "Agent Activity",
+  "case": "No answers yet",
+  "phase": "main"
+ },
+ {
+  "file": "activity-02-answered.png",
+  "screen": "Agent Activity",
+  "case": "Answered question: outcome, route, timeline of every agent step, counters, token usage",
+  "phase": "views"
+ },
+ {
+  "file": "activity-03-follow-up.png",
+  "screen": "Agent Activity",
+  "case": "Follow-up (newest answer of a two-question conversation): \"Question used for search\" shows the rewritten standalone question",
+  "phase": "views"
+ },
+ {
+  "file": "activity-04-insufficient-evidence.png",
+  "screen": "Agent Activity",
+  "case": "Not enough evidence: retrieval attempts, Supervisor decisions and the missing information",
+  "phase": "views"
+ },
+ {
+  "file": "activity-05-clarification.png",
+  "screen": "Agent Activity",
+  "case": "Clarification: the Router stops the workflow after one step",
+  "phase": "views"
+ },
+ {
+  "file": "activity-06-general-knowledge.png",
+  "screen": "Agent Activity",
+  "case": "General-knowledge route: Router, Generator, Verifier, no retrieval",
+  "phase": "views"
+ },
+ {
+  "file": "activity-07-failed.png",
+  "screen": "Agent Activity",
+  "case": "Failed run: the timeline and an Errors table show where and why it stopped",
+  "phase": "failed"
+ },
+ {
+  "file": "settings-01-defaults.png",
+  "screen": "Retrieval Settings",
+  "case": "Default settings (hybrid, top-k 5, chunks 800/150)",
+  "phase": "main"
+ },
+ {
+  "file": "settings-02-saved.png",
+  "screen": "Retrieval Settings",
+  "case": "Valid change (top-k 7) saved",
+  "phase": "tail"
+ },
+ {
+  "file": "settings-03-invalid.png",
+  "screen": "Retrieval Settings",
+  "case": "Invalid combination (overlap larger than chunk size) refused with a clear message; nothing changed",
+  "phase": "tail"
+ },
+ {
+  "file": "settings-04-chunking-rebuild.png",
+  "screen": "Retrieval Settings",
+  "case": "Chunking change (600/100): saved and the index rebuilt automatically",
+  "phase": "tail"
+ },
+ {
+  "file": "eval-01-no-results.png",
+  "screen": "Evaluation",
+  "case": "No saved results: the run panel is open and a hint is shown",
+  "phase": "main"
+ },
+ {
+  "file": "eval-02-run-options.png",
+  "screen": "Evaluation",
+  "case": "Run panel: categories, questions per category (1) and systems",
+  "phase": "evalrun"
+ },
+ {
+  "file": "eval-03-running.png",
+  "screen": "Evaluation",
+  "case": "A run in progress: progress bar and the last finished question / system",
+  "phase": "evalrun"
+ },
+ {
+  "file": "eval-04-finished.png",
+  "screen": "Evaluation",
+  "case": "Run finished: results table for the sample (15 runs), saved to disk",
+  "phase": "evalrun"
+ },
+ {
+  "file": "eval-05-loaded-results.png",
+  "screen": "Evaluation",
+  "case": "Saved full run loaded (Claude Haiku 5.5, 26 questions): comparison tables, run panel collapsed",
+  "phase": "saved"
+ },
+ {
+  "file": "eval-06-example-clarification.png",
+  "screen": "Evaluation",
+  "case": "Example question where the systems disagree (q20, ambiguous): only Agentic RAG asked a clarifying question and is marked correct",
+  "phase": "saved"
+ },
+ {
+  "file": "eval-07-example-multi-document.png",
+  "screen": "Evaluation",
+  "case": "Example (q13, multi-document): only Agentic RAG is marked correct, Direct LLM and Traditional RAG are not",
+  "phase": "saved"
+ },
+ {
+  "file": "eval-08-failed-cases-claude.png",
+  "screen": "Evaluation",
+  "case": "Failed cases table for Agentic RAG (Claude Haiku 5.5 run): \"failed\" here means every non-correct run, listed with its status and answer; 3 of 26 questions",
+  "phase": "saved"
+ },
+ {
+  "file": "eval-09-example-failed-run.png",
+  "screen": "Evaluation",
+  "case": "Example of a technically failed run (Qwen3-1.7B, q18, Agentic RAG: revision limit reached; this run predates the split_claims fix): the failure is shown, not hidden",
+  "phase": "qwen"
+ },
+ {
+  "file": "eval-10-failed-cases-qwen.png",
+  "screen": "Evaluation",
+  "case": "Failed cases table for Agentic RAG (Qwen3-1.7B run): includes q18 with status \"failed\" (revision limit; the run predates the split_claims fix)",
+  "phase": "qwen"
+ },
+ {
+  "file": "eval-11-no-failed-cases.png",
+  "screen": "Evaluation",
+  "case": "Failed cases view when the selected system has no failed case (\"No failed cases for this system.\"); result of a 2-run GUI evaluation",
+  "phase": "nofail"
+ }
+]
