@@ -47,7 +47,13 @@ memory, live agent progress), **Sources** (cited passages, which source supports
 comparison, examples, failed cases).
 
 Environment variables: `KB_DATA_DIR` (storage, default `./data`), `KB_LLM` (`hf:<model id>`, default
-`hf:Qwen/Qwen3-1.7B`), `KB_EMBEDDER` (`hash` for an offline test embedder, `multilingual`), `KB_EVAL_DIR`.
+`hf:Qwen/Qwen3-1.7B`; or `anthropic:<model id>`, see below), `KB_EMBEDDER` (`hash` for an offline test embedder, `multilingual`), `KB_EVAL_DIR`.
+
+**Optional: Claude instead of the local model.** `KB_LLM=anthropic:claude-haiku-5-5` (or `--llm anthropic:claude-haiku-5-5`
+for the evaluation) sends every prompt to the Anthropic Messages API. It needs `pip install anthropic` and an
+`ANTHROPIC_API_KEY` environment variable; the key is never stored by the project. Everything the agents see (document
+passages, questions) leaves the machine, so use it only with documents you may share. No `temperature` is sent (the
+API rejects it for this model), so the Claude runs use the API's default sampling.
 
 To try the evaluation corpus interactively, upload the files in `eval_data/corpus/` on the Knowledge Base screen.
 
