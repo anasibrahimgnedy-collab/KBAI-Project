@@ -18,10 +18,19 @@ Agentic RAG on 20 documents and 26 questions.
 
 ## Result in one paragraph
 
-Full evaluation (26 questions, Qwen3-1.7B on a CPU): correctness Direct LLM 0.19, Traditional RAG 0.70, Agentic RAG 0.57.
-Both RAG systems cite valid sources (1.00); Agentic RAG retrieved every expected document (recall 1.00 vs 0.87) but was
-less correct than Traditional RAG, failed technically on 3 of 26 questions and was about 5.6x slower. With this small
-model the extra orchestration did not pay for itself; details and causes are in `docs/EVALUATION.md`.
+Full evaluation (26 questions, three systems, same model for all three).
+
+| Model | Direct LLM | Traditional RAG | Agentic RAG | Agentic failed runs | Mean latency (Trad. / Agentic) |
+|---|---|---|---|---|---|
+| Qwen3-1.7B, local CPU (run 2) | 0.19 | 0.70 | 0.57 | 3 of 26 | 23.8 s / 134.4 s |
+| Claude Haiku 5.5, Anthropic API (run 3) | 0.32 | 0.79 | 0.85 | 2 of 26 | 2.0 s / 8.6 s |
+
+Both RAG systems cite valid sources (1.00 in both runs). With the 1.7B model the extra orchestration did not pay for itself:
+Agentic RAG was less correct than Traditional RAG and about 5.6x slower. With Claude Haiku 5.5 the order reversed (agentic
+right where Traditional was wrong on 5 questions, the reverse on 2), at about 4x the latency and 3x the tokens. One run per
+question and no sampling control for Claude (the API rejects `temperature`), so the 0.06 lead is a direction, not a proven
+difference; both agentic failures in run 3 come from a claim-splitting bug that is documented but not fixed
+(`docs/KNOWN_LIMITATIONS.md`). Details and causes: `docs/EVALUATION.md` sections 4 and 5; tables: `python docs/compare_runs.py`.
 
 ## Setup
 
@@ -62,6 +71,8 @@ To try the evaluation corpus interactively, upload the files in `eval_data/corpu
 ```
 python run_evaluation.py                    # 26 questions x 3 systems, real models (about 70 minutes on a CPU)
 python run_evaluation.py --per-category 1   # quick check
+python run_evaluation.py --llm anthropic:claude-haiku-5-5 --out eval_results/claude-haiku-5-5   # Claude, about 5 minutes
+python docs/compare_runs.py                 # tables comparing the Qwen run and the Claude run
 ```
 
 Writes `eval_results/latest.json` and `latest.md`. `eval_results/run1_baseline.*` is the first full run, kept for
@@ -73,7 +84,7 @@ transparency (run 2 followed generic robustness fixes made after reading run 1).
 python -m pytest -q
 ```
 
-305 automated tests pass (`python -m pytest -q`, a few seconds). All tests are offline: they use a hashing embedder, scripted model doubles and, for the GUI, Streamlit's
+307 automated tests pass (`python -m pytest -q`, a few seconds). All tests are offline: they use a hashing embedder, scripted model doubles and, for the GUI, Streamlit's
 headless `AppTest`. They establish that the code behaves as specified; they do not establish answer quality with a real
 model — that is what the evaluation measures.
 
@@ -91,9 +102,9 @@ kbai/                   the application package
   service/              backend facade used by the GUI (AppBackend) and conversation memory
   gui/                  helpers for the Streamlit screens
   evaluation.py         Task 5  three-system evaluation and scoring
-tests/                  305 offline tests (test_kb.py = Task 1 ... test_gui.py = Task 5)
+tests/                  307 offline tests (test_kb.py = Task 1 ... test_gui.py = Task 5)
 eval_data/              20 documents, 26 questions, dataset checker
-eval_results/           saved evaluation runs (latest = run 2, run1_baseline = run 1)
+eval_results/           saved evaluation runs (latest = run 2, run1_baseline = run 1, claude-haiku-5-5/ = run 3)
 examples/               runnable demos and the stand-alone Task 1 screen
 docs/                   architecture, evaluation, limitations, tests, requirements trace,
                         handoffs/, task3/ (stage records), diagrams/, screenshots/, pdf/ (PDF builder)

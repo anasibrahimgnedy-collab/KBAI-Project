@@ -1,11 +1,36 @@
 # Known limitations
 
 Written from what was observed, not from what would be convenient. Numbers refer to `eval_results/latest.json`
-(run 2) and `eval_results/run1_baseline.json` (run 1); see `docs/EVALUATION.md`.
+(run 2, Qwen3-1.7B), `eval_results/run1_baseline.json` (run 1) and `eval_results/claude-haiku-5-5/latest.json` (run 3,
+Claude Haiku 5.5); see `docs/EVALUATION.md`. Items marked *(Qwen)* were observed with the 1.7B model and did not reappear
+with Claude Haiku 5.5 (EVALUATION.md section 5.5); items marked *(Claude)* were found in run 3.
 
-## Model quality (the dominant limitation)
+## Found with Claude Haiku 5.5 (run 3)
 
-* **The chat model is small.** Everything runs locally on a CPU with Qwen3-1.7B so that the project is reproducible
+* **Claim splitting breaks when the model puts the citation after the full stop** *(Claude, pipeline bug, not fixed)*.
+  `split_claims` (`kbai/agents/citations.py`) turns "... 21 days. [1]" into a sentence without a citation plus an empty
+  sentence holding only `[1]`. The Verifier then (correctly, given its input) reports "claim 1 cites no passages", the
+  Generator repeats the format, and the run ends as `failed / revision_limit`. This caused both failed agentic runs of
+  run 3 (q03, q18) and cost Agentic RAG about two questions. It stayed hidden with Qwen because the Qwen Verifier passed such answers. The fix (treat a
+  marker-only fragment as belonging to the previous sentence) is small, but it was **not applied** so that the saved run
+  matches the repository; its effect is untested.
+* **The Router can send an institution question to the general-knowledge route** *(Qwen q26, Claude q25)*: "How can I
+  try out for the university football team?" was answered from general knowledge, labelled as such, instead of abstaining.
+* **Ambiguity** *(Qwen, partly Claude)*: with Claude, Agentic RAG asked for clarification on 2 of 3 ambiguous questions;
+  on the third it ran all retrieval rounds and ended in an abstention whose text lists the different deadlines it found.
+  Traditional RAG never clarifies (the pipeline has no such step).
+* **Claude runs are not deterministic and were run once.** The API rejects `temperature` for this model, so default
+  sampling is used; a rerun may differ, and run-to-run variation was not measured. The agentic lead over Traditional RAG
+  (0.85 vs 0.79, 22 vs 19 questions) is within what one run on 26 questions can show.
+* **Prompts were tuned for the 1.7B model and not changed for Claude**, and `max_tokens` is 1024 for Claude against 400
+  for Qwen. Latencies of the two runs are not comparable (API vs local CPU). Using the API sends the corpus passages and
+  questions to an external service (the evaluation corpus is fictional).
+* **The Direct LLM baseline gets credit for generic guesses** (q02 "15 to 30 minutes", q17 "3.0" contain the reference
+  key fact by chance) and for hedging answers that the abstention / clarification detector accepts.
+
+## Model quality (the dominant limitation with the default model)
+
+* **The chat model is small** *(Qwen)*. Everything runs locally on a CPU with Qwen3-1.7B so that the project is reproducible
   without an API key. A 1.7B model makes mistakes a larger model would not, and several of the system's failures are
   its mistakes, not design failures:
   * *Arithmetic and number selection.* On "50% scholarship, 15 credit hours" the Generator multiplied by 5,000 EGP
@@ -20,7 +45,7 @@ Written from what was observed, not from what would be convenient. Numbers refer
     attempt that shows the model its error. The repair reduced agentic failed runs from 4 (run 1) to 3 (run 2) of 26:
     it fixed one grader reply but the model repeated its mistake on two others, and a verifier reply stayed invalid.
     Such steps fail as `status: failed`, never hidden.
-* **The Verifier is the same model as the Generator.** It cannot reliably catch the Generator's own blind spots. Its
+* **The Verifier is the same model as the Generator**, with either backend. It cannot reliably catch the Generator's own blind spots. Its
   deterministic checks (citation validity, markers, labels) are reliable; its judgement of whether a claim is true is
   only as good as the model.
 * **Greedy decoding, one run per question.** Results are deterministic for a given machine but come from a single run;

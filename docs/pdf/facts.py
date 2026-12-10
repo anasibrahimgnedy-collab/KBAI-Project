@@ -62,3 +62,32 @@ def tests_in(*files):
 def short(text, n=330):
     text = ' '.join((text or '').split())
     return text if len(text) <= n else text[:n].rstrip() + ' ...'
+
+
+def token_totals(run, system):
+    """[prompt tokens, completion tokens, LLM calls] summed over all questions of one system."""
+    recs = [r['efficiency'] for r in run['records'] if r['system'] == system]
+    return [sum(e['prompt_tokens'] for e in recs), sum(e['completion_tokens'] for e in recs), sum(e['llm_calls'] for e in recs)]
+
+
+def pair_ids(run):
+    """Question ids by who was right: Agentic only, Traditional only, both, neither."""
+    out = {'agentic_only': [], 'traditional_only': [], 'both': [], 'neither': []}
+    for q in run['by_id']:
+        f = correct_flags(run, q)
+        key = ('both' if f['traditional_rag'] else 'agentic_only') if f['agentic_rag'] else ('traditional_only' if f['traditional_rag'] else 'neither')
+        out[key].append(q)
+    return out
+
+
+def outcome_label(record):
+    run = record['run']
+    return run['status'] + (f' / {run["code"]}' if run.get('code') and run['status'] != 'answered' else '')
+
+
+def comparison_rows(a, b):
+    """Metric rows with the three systems of run `a` followed by the three systems of run `b`."""
+    rows = []
+    for ra, rb in zip(summary_rows(a), summary_rows(b)):
+        rows.append([ra[0]] + ra[1:] + rb[1:])
+    return rows
