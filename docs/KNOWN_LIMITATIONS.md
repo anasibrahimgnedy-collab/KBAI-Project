@@ -12,8 +12,8 @@ with Claude Haiku 5.5 (EVALUATION.md section 5.5); items marked *(Claude)* were 
   sentence holding only `[1]`. The Verifier then (correctly, given its input) reports "claim 1 cites no passages", the
   Generator repeats the format, and the run ends as `failed / revision_limit`. This caused both failed agentic runs of
   run 3 (q03, q18) and cost Agentic RAG about two questions. It stayed hidden with Qwen because the Qwen Verifier passed such answers. `split_claims` now moves a
-  marker written after the full stop in front of it (two regression tests). **Run 3 was not repeated after the fix**, so its effect on the
-  Claude result is untested. The same splitting error also corrupted the `claim_support` metric of the saved runs (the metric scored an empty
+  marker written after the full stop in front of it (two regression tests). **Run 4 repeated the Claude evaluation with the fix**: q03 and q18 are
+  now answered and correct, with 0 failed agentic runs (EVALUATION.md section 6). The same splitting error also corrupted the `claim_support` metric of the saved runs (the metric scored an empty
   sentence): recomputed offline with `python docs/rescore_claim_support.py`, Qwen's Agentic RAG falls from 0.96 to 0.86 and
   Traditional RAG rises from 0.87 to 0.89, so the earlier "higher claim support" for Agentic RAG was an artifact; the Claude figures do not change.
 * **The Router can send an institution question to the general-knowledge route** *(Qwen q26, Claude q25)*: "How can I
@@ -21,9 +21,11 @@ with Claude Haiku 5.5 (EVALUATION.md section 5.5); items marked *(Claude)* were 
 * **Ambiguity** *(Qwen, partly Claude)*: with Claude, Agentic RAG asked for clarification on 2 of 3 ambiguous questions;
   on the third it ran all retrieval rounds and ended in an abstention whose text lists the different deadlines it found.
   Traditional RAG never clarifies (the pipeline has no such step).
-* **Claude runs are not deterministic and were run once.** The API rejects `temperature` for this model, so default
-  sampling is used; a rerun may differ, and run-to-run variation was not measured. The agentic lead over Traditional RAG
-  (0.85 vs 0.79, 22 vs 19 questions) is within what one run on 26 questions can show.
+* **Claude runs are not deterministic and were run twice.** The API rejects `temperature` for this model, so default
+  sampling is used. Between run 3 and run 4 (same code except the splitter fix) the answer text differed on 26 of 26 Direct LLM
+  questions, 19 of 26 Traditional and 25 of 26 Agentic ones; the correctness flags of Direct LLM and Traditional RAG did not change, but one
+  agentic question (q21, an ambiguous one) flipped because the Router chose a different route. The agentic lead over Traditional RAG
+  (0.85 and 0.89 vs 0.79; 22 and 23 vs 19 questions) is consistent across the two runs but small, and two runs are not a variance estimate.
 * **Prompts were tuned for the 1.7B model and not changed for Claude**, and `max_tokens` is 1024 for Claude against 400
   for Qwen. Latencies of the two runs are not comparable (API vs local CPU). Using the API sends the corpus passages and
   questions to an external service (the evaluation corpus is fictional).

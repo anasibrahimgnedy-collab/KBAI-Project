@@ -107,7 +107,7 @@ So the statement in the analysis below that Agentic RAG had **higher claim suppo
 lower (0.86 vs 0.89, a lexical proxy, 19 and 21 scored answers). Citation validity, correctness, retrieval recall and the Claude figures are not affected.
 The corrected metric does score q10 at 0.0 for Qwen's two RAG systems, but not because it detects the wrong 5,000 EGP rate: it marks every derived figure
 (26,250, 37,500) as unsupported, including the correct calculations of Qwen's Traditional RAG and of both Claude systems (their q10 stays at 0.5). It still cannot
-tell a wrong rate from a correct calculation, and it penalises correct arithmetic. Only this one metric was recomputed; a full re-run would also let the Verifier see correctly split claims, and was not done.
+tell a wrong rate from a correct calculation, and it penalises correct arithmetic. Only this one metric was recomputed; a full re-run would also let the Verifier see correctly split claims. That was done for Claude (run 4, section 6; its metric and its answers agree), not for Qwen.
 
 ### 4.2 Run 1 (before the generic fixes) and run 2
 
@@ -300,7 +300,7 @@ Traditional RAG 0.09. But the lead over Traditional RAG is 0.06 in mean score, i
 * **q03 and q18 are not model failures but a pipeline bug.** Claude often writes the citation after the full stop ("... 21 days. [1]"). `split_claims` (`kbai/agents/citations.py`) then
   splits that into a sentence without a citation and a second, empty "sentence" that holds only `[1]`. The Verifier reads "claim 1 cites no passages, claim 2 is empty", correctly asks for
   revision, the Generator repeats the same format, and the run ends as `failed / revision_limit` after the 2 allowed revisions. Both failed agentic runs of this run have this cause (checked: `split_claims('... 21 days. [1]', ...)` reproduces it offline).
-  Traditional RAG has no Verifier, so the same format passes there (4 of its answers contain such an empty claim). Qwen's answers had the same shape in 5 agentic and 9 traditional records, and the Qwen Verifier passed all of those agentic answers (all ended as `answered / verified`); the stricter Claude Verifier is what exposed the splitter defect. **The bug was fixed afterwards** (`split_claims` now moves a marker written after the full stop in front of it; two regression tests, one of them through the real Generator and Verifier). **The saved run 3 predates the fix and was not repeated**, so whether q03 and q18 would turn correct is untested. The logs point that way: q03's generated answer has the same length (65 characters) as the correct answer Traditional RAG gave, and the Verifier's own reason for q18 quotes "renew twice unless reserved", i.e. the generated answer contained the reference fact.
+  Traditional RAG has no Verifier, so the same format passes there (4 of its answers contain such an empty claim). Qwen's answers had the same shape in 5 agentic and 9 traditional records, and the Qwen Verifier passed all of those agentic answers (all ended as `answered / verified`); the stricter Claude Verifier is what exposed the splitter defect. **The bug was fixed afterwards** (`split_claims` now moves a marker written after the full stop in front of it; two regression tests, one of them through the real Generator and Verifier). **The saved run 3 predates the fix.** Run 4 (section 6) repeats it with the fixed code: q03 and q18 are then answered and correct. The logs had already pointed that way: q03's generated answer has the same length (65 characters) as the correct answer Traditional RAG gave, and the Verifier's own reason for q18 quotes "renew twice unless reserved", i.e. the generated answer contained the reference fact.
 * **q25** ("How can I try out for the university football team?"): the Router chose the general-knowledge route, so the agentic system answered from general knowledge (labelled "not from the uploaded documents") instead of abstaining; Traditional RAG retrieved, found nothing and abstained. The same mechanism as Qwen's q26 (dress code), on a different question.
 * **q22** ("How long do I have to appeal?"): both systems wrong. The agentic system ran all 3 retrieval rounds, and its final "not enough evidence" message lists the different appeal deadlines it found, so it recognised the ambiguity but ended as an abstention, not a clarifying question.
 
@@ -334,4 +334,71 @@ Qualified yes on this benchmark, with limits. With Claude Haiku 5.5 the agentic 
 while it was behind on answerable (0.89 vs 1.00, the q03 bug) and unanswerable (0.75 vs 1.00, the q25 route). It costs about 4x the latency and 3x the tokens of Traditional RAG.
 The reversal from Qwen supports the explanation given in section 4 (the small model's Grader, Router and JSON discipline were the bottleneck), but this run cannot separate "stronger model" from
 run-to-run variation, and two of the four agentic misses come from a fixable pipeline defect rather than from the model or the design. A fair claim is: *the architecture did not pay off with a 1.7B model and did with Claude Haiku 5.5 on these 26 questions, by a margin of 3 questions that one
-sample cannot establish.* Repeated runs, a rerun with the `split_claims` fix and a larger independent question set are the next steps.
+sample cannot establish.* Run 4 (section 6) is the rerun with the `split_claims` fix; a larger independent question set and further repeats are the next steps.
+
+## 6. Run 4: Claude Haiku 5.5 again, after the `split_claims` fix
+
+Run 3 (section 5) predated the fix for citations written after the full stop. Run 4 repeats it with the fixed code, saved in
+`eval_results/claude-haiku-5-5-fixed/latest.json` (run date 2026-12-10 00:38:37, wall time 5.7 minutes). Run 3 is kept as the pre-fix record.
+
+```
+python run_evaluation.py --llm anthropic:claude-haiku-5-5 --out eval_results/claude-haiku-5-5-fixed
+python docs/compare_runs.py eval_results/claude-haiku-5-5/latest.json eval_results/claude-haiku-5-5-fixed/latest.json
+```
+
+**What is the same:** model, `max_tokens` 1024, default sampling (no temperature), corpus, questions, embedder, reranker, retrieval settings, all prompts, scoring.
+**The only code change since run 3** is `split_claims` (commit "Fix split_claims for a citation written after the full stop"). No other change, and nothing was tuned after reading run 3 except that fix.
+Re-scoring run 4's saved answers with the current code reproduces its saved `claim_support` exactly (Traditional 0.93, Agentic 0.97), so the metric and the run now agree.
+
+### 6.1 Results: run 3 (before the fix, A) and run 4 (after, B)
+
+| Metric | Direct LLM A | Traditional RAG A | Agentic RAG A | Direct LLM B | Traditional RAG B | Agentic RAG B |
+|---|---|---|---|---|---|---|
+| Correctness (mean) | 0.32 | 0.79 | 0.85 | 0.30 | 0.79 | 0.89 |
+|    answerable | 0.11 | 1.00 | 0.89 | 0.11 | 1.00 | 1.00 |
+|    multi_document | 0.22 | 0.83 | 1.00 | 0.14 | 0.83 | 1.00 |
+|    follow_up | 0.25 | 0.62 | 0.75 | 0.25 | 0.62 | 1.00 |
+|    ambiguous | 0.67 | 0.00 | 0.67 | 0.67 | 0.00 | 0.33 |
+|    unanswerable | 0.75 | 1.00 | 0.75 | 0.75 | 1.00 | 0.75 |
+| Citation validity | N/A | 1.00 | 1.00 | N/A | 1.00 | 1.00 |
+| Claim support (lexical proxy) | N/A | 0.98 | 0.97 | N/A | 0.93 | 0.97 |
+| Source precision | N/A | 0.92 | 0.97 | N/A | 0.92 | 0.97 |
+| Retrieval recall | N/A | 0.87 | 1.00 | N/A | 0.87 | 1.00 |
+| Failed runs (of 26) | 0 | 0 | 2 | 0 | 0 | 0 |
+| Latency, mean s | 1.3 | 2.0 | 8.6 | 1.3 | 3.3 | 8.6 |
+| LLM calls, mean | 1.0 | 1.0 | 4.8 | 1.0 | 1.0 | 4.6 |
+| Agent calls, mean | 1.0 | 2.0 | 7.7 | 1.0 | 2.0 | 7.8 |
+| Retrieval rounds, mean | 0.00 | 1.00 | 1.08 | 0.00 | 1.00 | 1.19 |
+| Prompt tokens, mean | 97 | 1587 | 4797 | 97 | 1587 | 4732 |
+| Completion tokens, mean | 129 | 345 | 1359 | 130 | 349 | 1302 |
+
+Questions answered fully correctly, of 26 (run 3 -> run 4): Direct LLM 7 -> 7, Traditional RAG 19 -> 19, Agentic RAG 22 -> 23.
+Agentic RAG vs Traditional RAG in run 4: right where Traditional was wrong on 5 (q10, q13, q18, q19, q20), the reverse on 1 (q25), both right 18, both wrong 2 (q21, q22).
+
+The agentic correctness changed on exactly three questions between the two runs:
+
+| ID | Category | Run 3 outcome | Run 4 outcome | Cause |
+|---|---|---|---|---|
+| q03 | answerable | failed / revision_limit | answered | fix |
+| q18 | follow_up | failed / revision_limit | answered | fix |
+| q21 | ambiguous | clarification_needed / needs_clarification | insufficient_evidence / retrieval_limit | sampling (the Router chose a different route; the fix does not touch it) |
+
+### 6.2 Analysis
+
+* **The fix works.** q03 and q18 now end as `answered / verified` and are correct ("Undergraduate students may borrow up to 10 books for 21 days. [1]"; "Undergraduate loans can be renewed twice through NVU Connect, unless another reader has reserved the book. [1]"). Failed agentic runs: 2 -> 0.
+* **Agentic RAG stays ahead of Traditional RAG with Claude:** 0.89 vs 0.79 (run 3: 0.85 vs 0.79); 23 vs 19 questions. The multi-document gain (1.00 vs 0.83)
+  and the follow-up gain (1.00 vs 0.62) appear in both runs; the planner/rewriter wins (q13, q19) are the same in both.
+* **Sampling noise is visible, so the one-run caveat is real.** q21 flipped from a correct clarification to a retrieval-limit abstention: in run 3 the Router chose `clarify`, in run 4 `knowledge`, for the identical question and code. That is the only route that differs between the runs, and it
+  cost the ambiguous category (0.67 -> 0.33). Across the two runs of the same prompts, the Direct LLM produced a different answer text on 26 of 26 questions,
+  Traditional RAG on 19 of 26 and Agentic RAG on 25 of 26, although the correctness flags of Direct LLM and Traditional RAG did not change on any question. The net agentic change of one question (+2 from the fix, -1 from noise) is therefore not a clean measurement of the fix alone; the clean evidence for the fix is the two failures that disappeared and the answers they now give.
+  The ambiguous-category gain is the least robust result of the Claude runs (0.67 in run 3, 0.33 in run 4).
+* **Claim support.** Traditional RAG 0.98 -> 0.93: the change comes from one record (q21, whose Traditional answer differs between runs), not from the fix; Agentic 0.97 -> 0.97.
+* **Unchanged problems:** q25 (the Router sends the football-tryout question to the general-knowledge route; Traditional RAG abstains correctly) and q22 (the appeal deadline: the agentic run ends in an abstention that lists the different deadlines instead of asking) fail in both runs.
+* **Cost:** 4.6 model calls per question against 1.0, 8.6 s against 3.3 s (2.6x; Traditional's mean latency was 2.0 s in run 3, so API latency itself varies between runs),
+  and 156,876 against 50,353 prompt plus completion tokens (3.1x).
+
+### 6.3 What this adds to the conclusion of section 5
+
+The finding of section 5 holds in the repeat: with Claude Haiku 5.5, Agentic RAG scored above Traditional RAG (0.85 and 0.89 against 0.79), and the two failures that
+looked like a model weakness were a pipeline bug that is now fixed. Two runs of one model on 26 self-authored questions are still a small basis: the margin is 4 questions, the
+ambiguity result flipped once, and the 1.7B-model run was not repeated after the fix (its Verifier passed the affected answers, so its correctness is unlikely to change, but this is not tested).
