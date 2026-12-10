@@ -216,6 +216,11 @@ Columns A = `hf:Qwen/Qwen3-1.7B` (run 2), B = `anthropic:claude-haiku-5-5` (run 
 Questions answered fully correctly (all key facts, or the expected abstention / clarification), of 26:
 Direct LLM 4 -> 7, Traditional RAG 16 -> 19, Agentic RAG 13 -> 22 (Qwen -> Claude).
 
+The Evaluation screen of the GUI shows this run when started with `KB_EVAL_DIR=eval_results/claude-haiku-5-5`
+(`docs/screenshots/07-evaluation-claude-haiku-5-5.png`, captured by `docs/screenshots/capture_evaluation.js`). Its sidebar still
+reads "LLM: hf:Qwen/Qwen3-1.7B" because that line shows the model the app itself is configured with, not the one behind the loaded results; the
+line under the title ("LLM anthropic:claude-haiku-5-5") is the one that belongs to the results.
+
 Token and call totals over the whole run:
 
 | System | prompt A | completion A | LLM calls A | prompt B | completion B | LLM calls B |
